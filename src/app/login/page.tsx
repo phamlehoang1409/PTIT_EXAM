@@ -6,13 +6,12 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Eye, EyeOff, Lock, Mail, LogIn } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
-import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { APP_NAME, INSTITUTE_NAME } from '@/lib/constants';
 import { ptitEmailSchema } from '@/lib/validation';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { refreshSession, demoMode, supabaseConfigured } = useAuth();
+  const { refreshSession, demoMode } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -53,25 +52,6 @@ export default function LoginPage() {
       router.refresh();
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleGoogleOAuth = async () => {
-    setError('');
-    try {
-      const supabase = createSupabaseBrowserClient();
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/api/auth/callback`,
-          queryParams: {
-            hd: 'stu.ptit.edu.vn',
-          },
-        },
-      });
-      if (oauthError) setError(oauthError.message);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Chưa cấu hình Google OAuth trên Supabase.');
     }
   };
 
@@ -164,30 +144,6 @@ export default function LoginPage() {
             {submitting ? 'Đang xác thực...' : 'Đăng nhập'}
           </button>
         </form>
-
-        {supabaseConfigured && (
-          <div className="mt-4">
-            <div className="relative my-4 flex items-center justify-center">
-              <div className="w-full border-t" style={{ borderColor: 'var(--color-border)' }} />
-              <span
-                className="absolute px-2 text-xs"
-                style={{
-                  backgroundColor: 'var(--color-surface)',
-                  color: 'var(--color-text-muted)',
-                }}
-              >
-                hoặc
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => void handleGoogleOAuth()}
-              className="ptit-btn-secondary w-full py-2.5 text-sm"
-            >
-              Đăng nhập bằng Google PTIT (@stu.ptit.edu.vn)
-            </button>
-          </div>
-        )}
 
         {demoMode && (
           <div
