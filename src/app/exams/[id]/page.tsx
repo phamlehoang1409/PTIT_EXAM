@@ -11,6 +11,7 @@ import {
   Download,
   MessageSquare,
   Send,
+  ThumbsUp,
   Trash2,
   User as UserIcon,
 } from 'lucide-react';
@@ -31,6 +32,35 @@ export default function ExamDetailPage() {
   const [error, setError] = useState('');
   const [commentText, setCommentText] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
+  const [upvotes, setUpvotes] = useState<Record<string, { count: number; voted: boolean }>>({});
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('ptit-comment-upvotes-v1');
+      if (raw) setUpvotes(JSON.parse(raw));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleUpvote = (commentId: string) => {
+    setUpvotes((prev) => {
+      const cur = prev[commentId] ?? { count: 0, voted: false };
+      const next = {
+        ...prev,
+        [commentId]: {
+          count: cur.voted ? Math.max(0, cur.count - 1) : cur.count + 1,
+          voted: !cur.voted,
+        },
+      };
+      try {
+        window.localStorage.setItem('ptit-comment-upvotes-v1', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -327,19 +357,23 @@ export default function ExamDetailPage() {
           </p>
         ) : (
           <div className="space-y-4">
-            {comments.map((cmt) => {
+            {[...comments]
+              .sort((a, b) => (upvotes[b.id]?.count ?? 0) - (upvotes[a.id]?.count ?? 0))
+              .map((cmt, idx) => {
               const canDelete = user && (user.id === cmt.user_id || user.role === 'admin');
+              const vote = upvotes[cmt.id] ?? { count: 0, voted: false };
+              const isTopHelpful = idx === 0 && vote.count > 0;
               return (
                 <div
                   key={cmt.id}
                   className="rounded-lg border p-4"
                   style={{
-                    borderColor: 'var(--color-border)',
+                    borderColor: isTopHelpful ? 'var(--color-primary)' : 'var(--color-border)',
                     backgroundColor: 'var(--color-bg)',
                   }}
                 >
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="font-bold" style={{ color: 'var(--color-text)' }}>
                         {cmt.user?.full_name || 'Sinh viên PTIT'}
                       </span>
@@ -356,8 +390,26 @@ export default function ExamDetailPage() {
                           Admin
                         </span>
                       )}
+                      {isTopHelpful && (
+                        <span className="badge-approved rounded px-1.5 py-0.5 text-[10px] font-bold">
+                          Top hữu ích
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-3 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                      <button
+                        type="button"
+                        onClick={() => toggleUpvote(cmt.id)}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-bold transition-colors"
+                        style={{
+                          borderColor: vote.voted ? 'var(--color-primary)' : 'var(--color-border-strong)',
+                          backgroundColor: vote.voted ? 'var(--color-primary-soft)' : 'transparent',
+                          color: vote.voted ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                        }}
+                      >
+                        <ThumbsUp className="h-3 w-3" />
+                        Hữu ích{vote.count > 0 ? ` (${vote.count})` : ''}
+                      </button>
                       <span>{new Date(cmt.created_at).toLocaleDateString('vi-VN')}</span>
                       {canDelete && (
                         <button

@@ -28,6 +28,7 @@ import {
 } from '@/lib/practice-data';
 import { useGamification } from '@/components/GamificationProvider';
 import { CustomSelect } from '@/components/CustomSelect';
+import { appendPracticeHistory } from '@/lib/practice-history';
 
 interface TestResult {
   index: number;
@@ -170,6 +171,16 @@ export default function PracticePage() {
         return;
       }
       setJudgeOutput(json);
+      appendPracticeHistory({
+        id: `${Date.now()}`,
+        kind: 'judge',
+        problemCode: problem.code,
+        problemTitle: problem.title,
+        subjectCode: problem.subjectCode,
+        language,
+        verdict: json.verdict,
+        createdAt: new Date().toISOString(),
+      });
       if (json.verdict === 'AC') {
         const reward = DIFFICULTY_XP[problem.difficulty] ?? 50;
         awardXp(reward, `Giải AC bài ${problem.code} (${problem.difficulty})`, 'ac');
@@ -264,6 +275,15 @@ export default function PracticePage() {
       updateWrongIds((prev) => Array.from(new Set([...prev, ...wrongInAttempt])));
     }
     const xpEarned = 30 + correctCount * 5;
+    appendPracticeHistory({
+      id: `${Date.now()}`,
+      kind: 'quiz',
+      subjects: selectedSubjects,
+      correct: correctCount,
+      total: generatedQuestions.length,
+      score10: Number(score10),
+      createdAt: new Date().toISOString(),
+    });
     awardXp(
       xpEarned,
       `Hoàn thành đề thi thử (${correctCount}/${generatedQuestions.length} câu đúng)`,

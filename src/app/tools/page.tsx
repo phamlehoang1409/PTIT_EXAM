@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   Calculator,
   CalendarClock,
   CheckCircle2,
@@ -9,10 +10,12 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Search,
   Timer,
   Trash2,
 } from 'lucide-react';
 import { useGamification } from '@/components/GamificationProvider';
+import { PTIT_CHEATSHEETS, type CheatSheetItem } from '@/lib/cheatsheets';
 
 interface GpaCourse {
   id: string;
@@ -60,7 +63,9 @@ function getAcademicRank(gpa4: number): string {
 
 export default function ToolsPage() {
   const { awardXp } = useGamification();
-  const [tab, setTab] = useState<'gpa' | 'focus'>('gpa');
+  const [tab, setTab] = useState<'gpa' | 'focus' | 'cheatsheet'>('gpa');
+  const [cheatSearch, setCheatSearch] = useState('');
+  const [cheatCat, setCheatCat] = useState<'ALL' | CheatSheetItem['category']>('ALL');
 
   // --- TAB 1: FINAL EXAM PREDICTOR + GPA ---
   const [ccScore, setCcScore] = useState(10);
@@ -220,7 +225,7 @@ export default function ToolsPage() {
         </div>
 
         <div
-          className="grid w-full grid-cols-2 rounded-xl border p-1 sm:inline-flex sm:w-auto"
+          className="grid w-full grid-cols-3 rounded-xl border p-1 sm:inline-flex sm:w-auto"
           style={{
             borderColor: 'var(--color-border-strong)',
             backgroundColor: 'var(--color-surface)',
@@ -229,26 +234,38 @@ export default function ToolsPage() {
           <button
             type="button"
             onClick={() => setTab('gpa')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
+            className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-4 sm:text-sm"
             style={{
               backgroundColor: tab === 'gpa' ? 'var(--color-primary)' : 'transparent',
               color: tab === 'gpa' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
             <Calculator className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-            <span className="truncate">Tính GPA &amp; Điểm</span>
+            <span className="truncate">GPA &amp; Điểm</span>
           </button>
           <button
             type="button"
             onClick={() => setTab('focus')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
+            className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-4 sm:text-sm"
             style={{
               backgroundColor: tab === 'focus' ? 'var(--color-primary)' : 'transparent',
               color: tab === 'focus' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
             <Timer className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-            <span className="truncate">Lịch thi &amp; Focus</span>
+            <span className="truncate">Lịch &amp; Focus</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('cheatsheet')}
+            className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-4 sm:text-sm"
+            style={{
+              backgroundColor: tab === 'cheatsheet' ? 'var(--color-primary)' : 'transparent',
+              color: tab === 'cheatsheet' ? '#FFFFFF' : 'var(--color-text-secondary)',
+            }}
+          >
+            <BookOpen className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="truncate">Công thức</span>
           </button>
         </div>
       </div>
@@ -676,6 +693,97 @@ export default function ToolsPage() {
                 Lịch thi được tự động lưu trên trình duyệt để bạn theo dõi mỗi ngày.
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: CHEAT SHEET PTIT */}
+      {tab === 'cheatsheet' && (
+        <div className="space-y-5">
+          <div className="ptit-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                style={{ color: 'var(--color-text-muted)' }}
+              />
+              <input
+                type="text"
+                value={cheatSearch}
+                onChange={(e) => setCheatSearch(e.target.value)}
+                placeholder="Tìm môn hoặc công thức (VD: Bayes, Dijkstra, SQL, Subnet)..."
+                className="ptit-input w-full pl-9 text-sm"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(['ALL', 'Toán & ĐC', 'CNTT & Code', 'Mạng & Hệ thống'] as const).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCheatCat(cat)}
+                  className="rounded-full border px-3 py-1 text-xs font-bold transition-colors"
+                  style={{
+                    backgroundColor: cheatCat === cat ? 'var(--color-primary)' : 'var(--color-surface)',
+                    borderColor: cheatCat === cat ? 'var(--color-primary)' : 'var(--color-border-strong)',
+                    color: cheatCat === cat ? '#FFFFFF' : 'var(--color-text-secondary)',
+                  }}
+                >
+                  {cat === 'ALL' ? 'Tất cả' : cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {PTIT_CHEATSHEETS.filter((item) => {
+              if (cheatCat !== 'ALL' && item.category !== cheatCat) return false;
+              if (cheatSearch.trim()) {
+                const q = cheatSearch.trim().toLowerCase();
+                const hay = `${item.code} ${item.subject} ${item.sections
+                  .map((s) => `${s.heading} ${s.points.join(' ')}`)
+                  .join(' ')}`.toLowerCase();
+                return hay.includes(q);
+              }
+              return true;
+            }).map((item) => (
+              <div key={item.id} className="ptit-card rounded-2xl p-5">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span
+                    className="rounded px-2 py-0.5 text-xs font-bold"
+                    style={{ backgroundColor: 'var(--color-primary)', color: '#FFFFFF' }}
+                  >
+                    {item.code}
+                  </span>
+                  <span className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>
+                    {item.category}
+                  </span>
+                </div>
+                <h2 className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
+                  {item.subject}
+                </h2>
+                <div className="mt-3 space-y-3">
+                  {item.sections.map((sec) => (
+                    <div
+                      key={sec.heading}
+                      className="rounded-xl border p-3"
+                      style={{
+                        borderColor: 'var(--color-border)',
+                        backgroundColor: 'var(--color-bg)',
+                      }}
+                    >
+                      <div className="mb-1.5 text-xs font-bold" style={{ color: 'var(--color-primary)' }}>
+                        {sec.heading}
+                      </div>
+                      <ul className="space-y-1 text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+                        {sec.points.map((pt) => (
+                          <li key={pt}>• {pt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
