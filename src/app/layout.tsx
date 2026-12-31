@@ -1,0 +1,53 @@
+import type { Metadata } from 'next';
+import './globals.css';
+import { ThemeProvider } from '@/components/ThemeProvider';
+import { AuthProvider } from '@/components/AuthProvider';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { APP_NAME, INSTITUTE_NAME, THEME_STORAGE_KEY } from '@/lib/constants';
+
+export const metadata: Metadata = {
+  title: `${APP_NAME} — Kho đề thi Học viện Công nghệ Bưu chính Viễn thông`,
+  description: `Nền tảng tổng hợp, tìm kiếm và chia sẻ bộ đề ôn thi các môn học của ${INSTITUTE_NAME} (PTIT).`,
+  icons: {
+    icon: '/ptit-logo.png',
+  },
+};
+
+const themeInitScript = `
+(function () {
+  try {
+    var key = '${THEME_STORAGE_KEY}';
+    var saved = localStorage.getItem(key);
+    var mode = (saved === 'dark' || saved === 'light')
+      ? saved
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', mode);
+    if (mode === 'dark') document.documentElement.classList.add('dark');
+    else document.documentElement.classList.remove('dark');
+  } catch (e) {}
+})();
+`;
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="vi" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="flex min-h-screen flex-col antialiased">
+        <ThemeProvider>
+          <AuthProvider>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </AuthProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
