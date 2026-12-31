@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, MailCheck, RefreshCw, UserPlus } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, MailCheck, RefreshCw, UserPlus } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { APP_NAME, INSTITUTE_NAME } from '@/lib/constants';
 import {
@@ -31,6 +31,8 @@ export default function RegisterPage() {
   const [facultyId, setFacultyId] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Email confirmation resend cooldown
   const [cooldown, setCooldown] = useState(0);
@@ -340,18 +342,29 @@ export default function RegisterPage() {
                 <label className="mb-1 block text-sm font-bold" style={{ color: 'var(--color-text)' }}>
                   Mật khẩu *
                 </label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (fieldErrors.password)
-                      setFieldErrors((p) => ({ ...p, password: undefined }));
-                  }}
-                  placeholder="VD: Ptit@2026"
-                  className="ptit-input w-full"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (fieldErrors.password)
+                        setFieldErrors((p) => ({ ...p, password: undefined }));
+                    }}
+                    placeholder="VD: Ptit@2026"
+                    className="ptit-input w-full pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 transition-colors hover:bg-[var(--color-surface-muted)]"
+                    style={{ color: 'var(--color-text-muted)' }}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
                 {fieldErrors.password && (
                   <p className="mt-1 text-xs font-semibold text-red-600">{fieldErrors.password}</p>
                 )}
@@ -360,18 +373,33 @@ export default function RegisterPage() {
                 <label className="mb-1 block text-sm font-bold" style={{ color: 'var(--color-text)' }}>
                   Xác nhận mật khẩu *
                 </label>
-                <input
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => {
-                    setConfirmPassword(e.target.value);
-                    if (fieldErrors.confirmPassword)
-                      setFieldErrors((p) => ({ ...p, confirmPassword: undefined }));
-                  }}
-                  placeholder="Nhập lại mật khẩu"
-                  className="ptit-input w-full"
-                />
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      if (fieldErrors.confirmPassword)
+                        setFieldErrors((p) => ({ ...p, confirmPassword: undefined }));
+                    }}
+                    placeholder="Nhập lại mật khẩu"
+                    className="ptit-input w-full pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={showConfirmPassword ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 transition-colors hover:bg-[var(--color-surface-muted)]"
+                    style={{ color: 'var(--color-text-muted)' }}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
                 {fieldErrors.confirmPassword && (
                   <p className="mt-1 text-xs font-semibold text-red-600">
                     {fieldErrors.confirmPassword}
