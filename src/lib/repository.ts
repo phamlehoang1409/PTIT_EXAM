@@ -1,6 +1,6 @@
 import { hasSupabaseServiceRoleKey, isSupabaseConfigured } from './env';
 import { getDemoDb, newUuid } from './demo-store';
-import { getSupabaseDataClient } from './supabase/server';
+import { createSupabasePublicClient, getSupabaseDataClient } from './supabase/server';
 import type {
   ApprovalStatus,
   CommentWithUser,
@@ -62,7 +62,7 @@ function hydrateDemoExam(exam: Exam, viewerId?: string | null): ExamWithDetails 
 // ============================================================
 export async function listFaculties(): Promise<Faculty[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await getSupabaseDataClient();
+    const supabase = createSupabasePublicClient();
     const { data, error } = await supabase
       .from('faculties')
       .select('id, name, code')
@@ -101,7 +101,7 @@ export async function createFaculty(input: { name: string; code: string }): Prom
 // ============================================================
 export async function listSubjects(params?: { faculty_id?: string; q?: string }): Promise<SubjectWithFaculty[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await getSupabaseDataClient();
+    const supabase = createSupabasePublicClient();
     let query = supabase
       .from('subjects')
       .select('id, subject_code, name, faculty_id, credits, faculties(id, name, code)')
@@ -274,7 +274,10 @@ export async function listExams(
   const isAdmin = viewer?.role === 'admin';
 
   if (isSupabaseConfigured()) {
-    const supabase = await getSupabaseDataClient();
+    const supabase =
+      viewer || hasSupabaseServiceRoleKey()
+        ? await getSupabaseDataClient()
+        : createSupabasePublicClient();
     const canJoinUsers = Boolean(viewer) || hasSupabaseServiceRoleKey();
     const selectClause = canJoinUsers
       ? 'id, title, subject_id, academic_year, semester, exam_type, file_url, storage_provider, answer_file_url, uploaded_by, approval_status, download_count, created_at, subjects!inner(id, subject_code, name, faculty_id, credits, faculties(id, name, code)), users(id, full_name, student_id, email, role)'
@@ -462,7 +465,10 @@ export async function listExams(
 
 export async function getExamById(id: string, viewer?: User | null): Promise<ExamWithDetails | null> {
   if (isSupabaseConfigured()) {
-    const supabase = await getSupabaseDataClient();
+    const supabase =
+      viewer || hasSupabaseServiceRoleKey()
+        ? await getSupabaseDataClient()
+        : createSupabasePublicClient();
     const canJoinUsers = Boolean(viewer) || hasSupabaseServiceRoleKey();
     const selectClause = canJoinUsers
       ? 'id, title, subject_id, academic_year, semester, exam_type, file_url, storage_provider, answer_file_url, uploaded_by, approval_status, download_count, created_at, subjects(id, subject_code, name, faculty_id, credits, faculties(id, name, code)), users(id, full_name, student_id, email, role)'
