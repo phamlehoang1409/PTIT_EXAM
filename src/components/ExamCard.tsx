@@ -53,7 +53,7 @@ export function ExamCard({
   };
 
   return (
-    <article className="ptit-card ptit-card-hover group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-5">
+    <article className="ptit-card ptit-card-hover group relative flex h-full flex-col justify-between overflow-hidden rounded-xl p-3.5 sm:rounded-2xl sm:p-5">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-[3px] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
         style={{
@@ -123,7 +123,7 @@ export function ExamCard({
         {/* Title */}
         <Link href={`/exams/${exam.id}`}>
           <h3
-            className="line-clamp-2 text-lg font-bold leading-snug transition-colors group-hover:text-[var(--color-primary)]"
+            className="line-clamp-2 text-base font-bold leading-snug transition-colors group-hover:text-[var(--color-primary)] sm:text-lg"
             style={{ color: 'var(--color-text)' }}
           >
             {exam.title}
@@ -161,7 +161,7 @@ export function ExamCard({
 
       {/* Footer Actions */}
       <div
-        className="mt-4 flex items-center justify-between gap-2 border-t pt-3"
+        className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5 sm:mt-4 sm:pt-3"
         style={{ borderColor: 'var(--color-border)' }}
       >
         <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>

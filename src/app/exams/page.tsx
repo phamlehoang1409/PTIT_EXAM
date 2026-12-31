@@ -24,6 +24,7 @@ function ExamsBrowserContent() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [previewExam, setPreviewExam] = useState<ExamWithDetails | null>(null);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [q, setQ] = useState(searchParams.get('q') || '');
   const [facultyId, setFacultyId] = useState(searchParams.get('faculty_id') || '');
@@ -135,24 +136,50 @@ function ExamsBrowserContent() {
     }
   };
 
+  const activeFilterCount = [
+    facultyId,
+    subjectId,
+    subjectCode,
+    academicYear,
+    semester,
+    examType,
+    hasAnswer,
+  ].filter(Boolean).length;
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold" style={{ color: 'var(--color-text)' }}>
+    <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-8">
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-2xl font-bold sm:text-3xl" style={{ color: 'var(--color-text)' }}>
           Kho Đề thi PTIT
         </h1>
-        <p className="mt-1 text-sm" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="mt-0.5 hidden text-sm sm:mt-1 sm:block" style={{ color: 'var(--color-text-muted)' }}>
           Lọc đa tầng: Khoa → Môn học → Năm học → Học kỳ → Loại đề → Đáp án.
         </p>
       </div>
 
       {/* Filter Card */}
-      <div className="ptit-card mb-8 rounded-xl p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-bold" style={{ color: 'var(--color-text)' }}>
+      <div className="ptit-card mb-4 rounded-xl p-3.5 sm:mb-8 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="flex items-center gap-2 text-sm font-bold sm:pointer-events-none"
+            style={{ color: 'var(--color-text)' }}
+          >
             <Filter className="h-4 w-4" style={{ color: 'var(--color-primary)' }} />
-            Bộ lọc tìm kiếm nâng cao
-          </div>
+            <span>Bộ lọc nâng cao</span>
+            {activeFilterCount > 0 && (
+              <span
+                className="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+                style={{ backgroundColor: 'var(--color-primary)', color: '#FFFFFF' }}
+              >
+                {activeFilterCount}
+              </span>
+            )}
+            <span className="text-xs font-semibold sm:hidden" style={{ color: 'var(--color-primary)' }}>
+              {mobileFiltersOpen ? '(Ẩn)' : '(Mở)'}
+            </span>
+          </button>
           <button
             type="button"
             onClick={handleReset}
@@ -160,11 +187,11 @@ function ExamsBrowserContent() {
             style={{ color: 'var(--color-primary)' }}
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Đặt lại bộ lọc
+            Đặt lại
           </button>
         </div>
 
-        <div className="mb-4">
+        <div className={mobileFiltersOpen ? 'mb-3 sm:mb-4' : 'mb-0 sm:mb-4'}>
           <SearchSuggest
             size="md"
             initialValue={q || subjectCode}
@@ -176,7 +203,9 @@ function ExamsBrowserContent() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div
+          className={`${mobileFiltersOpen ? 'grid' : 'hidden'} grid-cols-2 gap-2.5 sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-6`}
+        >
           <div>
             <label className="mb-1 block text-xs font-bold" style={{ color: 'var(--color-text-secondary)' }}>
               Khoa / Viện

@@ -231,13 +231,13 @@ export default function PracticePage() {
   }, [submittedQuiz, quizStarted, generatedQuestions.length, correctCount, awardXp]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-8">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-6 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl" style={{ color: 'var(--color-text)' }}>
+          <h1 className="text-xl font-bold sm:text-3xl" style={{ color: 'var(--color-text)' }}>
             Thi thử PTIT &amp; Luyện Code Online Judge
           </h1>
-          <p className="mt-1 text-sm" style={{ color: 'var(--color-text-muted)' }}>
+          <p className="mt-0.5 hidden text-sm sm:mt-1 sm:block" style={{ color: 'var(--color-text-muted)' }}>
             Chấm code IT trực tiếp trả kết quả <strong>AC / WA / CE / RE / TLE</strong> &amp; thi
             thử trắc nghiệm có <strong>bảng đáp án chi tiết ở cuối</strong>.
           </p>
@@ -461,8 +461,8 @@ export default function PracticePage() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 spellCheck={false}
-                rows={16}
-                className="w-full resize-y border-0 bg-[#111318] p-4 text-sm leading-relaxed text-[#f3f4f6] focus:outline-none"
+                rows={10}
+                className="h-60 w-full resize-y border-0 bg-[#111318] p-3 text-sm leading-relaxed text-[#f3f4f6] focus:outline-none sm:h-[380px] sm:p-4"
                 style={{ fontFamily: 'Consolas, Monaco, "Courier New", monospace' }}
               />
             </div>

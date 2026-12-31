@@ -6,28 +6,28 @@ import { APP_NAME, INSTITUTE_NAME } from '@/lib/constants';
 export function Footer() {
   return (
     <footer
-      className="mt-16 border-t"
+      className="mt-8 border-t sm:mt-16"
       style={{
         backgroundColor: 'var(--color-surface)',
         borderColor: 'var(--color-border)',
         color: 'var(--color-text-secondary)',
       }}
     >
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          <div className="md:col-span-2">
-            <div className="flex items-center gap-3">
-              <Image src="/ptit-logo.png" alt="Logo PTIT" width={38} height={38} className="object-contain" />
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+        <div className="grid grid-cols-2 gap-5 sm:gap-8 md:grid-cols-4">
+          <div className="col-span-2">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <Image src="/ptit-logo.png" alt="Logo PTIT" width={34} height={34} className="object-contain sm:h-[38px] sm:w-[38px]" />
               <div>
-                <div className="text-lg font-bold" style={{ color: 'var(--color-primary)' }}>
+                <div className="text-base font-bold sm:text-lg" style={{ color: 'var(--color-primary)' }}>
                   {APP_NAME}
                 </div>
-                <div className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>
+                <div className="text-[11px] font-semibold sm:text-xs" style={{ color: 'var(--color-text-muted)' }}>
                   {INSTITUTE_NAME}
                 </div>
               </div>
             </div>
-            <p className="mt-3 max-w-md text-sm leading-relaxed">
+            <p className="mt-2 hidden max-w-md text-sm leading-relaxed sm:mt-3 sm:block">
               Nền tảng tổng hợp, tra cứu và chia sẻ bộ đề ôn thi giữa kỳ, cuối kỳ và đề cương
               học phần dành riêng cho sinh viên và giảng viên PTIT. Mọi tài liệu đều được kiểm
               duyệt trước khi công bố.

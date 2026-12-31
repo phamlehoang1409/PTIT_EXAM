@@ -16,6 +16,9 @@ import {
   BookOpen,
   Flame,
   UserCircle2,
+  Home,
+  FileText,
+  Code2,
 } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
 import { useAuth } from './AuthProvider';
@@ -436,6 +439,42 @@ export function Navbar() {
           </div>
         </div>
       )}
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Điều hướng nhanh trên điện thoại"
+        className="fixed inset-x-0 bottom-0 z-40 border-t md:hidden"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--color-surface) 97%, transparent)',
+          borderColor: 'var(--color-border)',
+          backdropFilter: 'blur(12px)',
+        }}
+      >
+        <div className="grid grid-cols-4 px-1 py-1.5">
+          {[
+            { href: '/', label: 'Trang chủ', icon: Home },
+            { href: '/exams', label: 'Kho đề', icon: FileText },
+            { href: '/practice', label: 'Thi thử', icon: Code2 },
+            { href: '/contribute', label: 'Đóng góp', icon: Upload },
+          ].map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[11px] font-bold transition-colors"
+                style={{
+                  color: active ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                  backgroundColor: active ? 'var(--color-primary-soft)' : 'transparent',
+                }}
+              >
+                <item.icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </header>
   );
 }
