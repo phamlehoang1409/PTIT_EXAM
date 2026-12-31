@@ -8,6 +8,7 @@ import { PdfViewer } from '@/components/PdfViewer';
 import { SearchSuggest } from '@/components/SearchSuggest';
 import { useAuth } from '@/components/AuthProvider';
 import { useGamification } from '@/components/GamificationProvider';
+import { CustomSelect } from '@/components/CustomSelect';
 import { ACADEMIC_YEARS, EXAM_TYPES, SEMESTERS } from '@/lib/constants';
 import type { ExamWithDetails, Faculty, SubjectWithFaculty } from '@/types/database';
 
@@ -210,126 +211,119 @@ function ExamsBrowserContent() {
             <label className="mb-1 block text-xs font-bold" style={{ color: 'var(--color-text-secondary)' }}>
               Khoa / Viện
             </label>
-            <select
+            <CustomSelect
               value={facultyId}
-              onChange={(e) => {
-                setFacultyId(e.target.value);
+              onChange={(val) => {
+                setFacultyId(val);
                 setSubjectId('');
                 setSubjectCode('');
                 setPage(1);
               }}
-              className="ptit-input w-full text-sm"
-            >
-              <option value="">Tất cả khoa</option>
-              {faculties.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.code} — {f.name}
-                </option>
-              ))}
-            </select>
+              placeholder="Tất cả khoa"
+              searchPlaceholder="Tìm khoa..."
+              buttonClassName="text-sm"
+              options={[
+                { value: '', label: 'Tất cả khoa' },
+                ...faculties.map((f) => ({ value: f.id, label: `${f.code} — ${f.name}` })),
+              ]}
+            />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-bold" style={{ color: 'var(--color-text-secondary)' }}>
               Môn học
             </label>
-            <select
+            <CustomSelect
               value={subjectId}
-              onChange={(e) => {
-                setSubjectId(e.target.value);
+              onChange={(val) => {
+                setSubjectId(val);
                 setSubjectCode('');
                 setPage(1);
               }}
-              className="ptit-input w-full text-sm"
-            >
-              <option value="">Tất cả môn học</option>
-              {filteredSubjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.subject_code} — {s.name}
-                </option>
-              ))}
-            </select>
+              placeholder="Tất cả môn học"
+              searchPlaceholder="Tìm mã môn..."
+              buttonClassName="text-sm"
+              options={[
+                { value: '', label: 'Tất cả môn học' },
+                ...filteredSubjects.map((s) => ({
+                  value: s.id,
+                  label: `${s.subject_code} — ${s.name}`,
+                })),
+              ]}
+            />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-bold" style={{ color: 'var(--color-text-secondary)' }}>
               Năm học
             </label>
-            <select
+            <CustomSelect
               value={academicYear}
-              onChange={(e) => {
-                setAcademicYear(e.target.value);
+              onChange={(val) => {
+                setAcademicYear(val);
                 setPage(1);
               }}
-              className="ptit-input w-full text-sm"
-            >
-              <option value="">Tất cả năm</option>
-              {ACADEMIC_YEARS.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
+              buttonClassName="text-sm"
+              options={[
+                { value: '', label: 'Tất cả năm' },
+                ...ACADEMIC_YEARS.map((y) => ({ value: y, label: y })),
+              ]}
+            />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-bold" style={{ color: 'var(--color-text-secondary)' }}>
               Học kỳ
             </label>
-            <select
+            <CustomSelect
               value={semester}
-              onChange={(e) => {
-                setSemester(e.target.value);
+              onChange={(val) => {
+                setSemester(val);
                 setPage(1);
               }}
-              className="ptit-input w-full text-sm"
-            >
-              <option value="">Tất cả kỳ</option>
-              {SEMESTERS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+              buttonClassName="text-sm"
+              options={[
+                { value: '', label: 'Tất cả kỳ' },
+                ...SEMESTERS.map((s) => ({ value: s, label: s })),
+              ]}
+            />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-bold" style={{ color: 'var(--color-text-secondary)' }}>
               Loại đề
             </label>
-            <select
+            <CustomSelect
               value={examType}
-              onChange={(e) => {
-                setExamType(e.target.value);
+              onChange={(val) => {
+                setExamType(val);
                 setPage(1);
               }}
-              className="ptit-input w-full text-sm"
-            >
-              <option value="">Tất cả loại</option>
-              {EXAM_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+              buttonClassName="text-sm"
+              options={[
+                { value: '', label: 'Tất cả loại' },
+                ...EXAM_TYPES.map((t) => ({ value: t, label: t })),
+              ]}
+            />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-bold" style={{ color: 'var(--color-text-secondary)' }}>
               Đáp án
             </label>
-            <select
+            <CustomSelect
               value={hasAnswer}
-              onChange={(e) => {
-                setHasAnswer(e.target.value);
+              onChange={(val) => {
+                setHasAnswer(val);
                 setPage(1);
               }}
-              className="ptit-input w-full text-sm"
-            >
-              <option value="">Tất cả</option>
-              <option value="true">Có đáp án</option>
-              <option value="false">Chưa có đáp án</option>
-            </select>
+              buttonClassName="text-sm"
+              options={[
+                { value: '', label: 'Tất cả' },
+                { value: 'true', label: 'Có đáp án' },
+                { value: 'false', label: 'Chưa có đáp án' },
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -346,19 +340,21 @@ function ExamsBrowserContent() {
         </div>
 
         <div className="flex items-center gap-2 text-sm">
-          <span style={{ color: 'var(--color-text-muted)' }}>Sắp xếp:</span>
-          <select
+          <span className="shrink-0" style={{ color: 'var(--color-text-muted)' }}>Sắp xếp:</span>
+          <CustomSelect
             value={sort}
-            onChange={(e) => {
-              setSort(e.target.value);
+            onChange={(val) => {
+              setSort(val);
               setPage(1);
             }}
-            className="ptit-input py-1.5 text-xs"
-          >
-            <option value="newest">Mới nhất</option>
-            <option value="popular">Tải nhiều nhất</option>
-            <option value="oldest">Cũ nhất</option>
-          </select>
+            className="w-40"
+            buttonClassName="py-1.5 text-xs"
+            options={[
+              { value: 'newest', label: 'Mới nhất' },
+              { value: 'popular', label: 'Tải nhiều nhất' },
+              { value: 'oldest', label: 'Cũ nhất' },
+            ]}
+          />
         </div>
       </div>
 

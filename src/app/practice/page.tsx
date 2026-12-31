@@ -23,6 +23,7 @@ import {
   type JudgeLanguage,
 } from '@/lib/practice-data';
 import { useGamification } from '@/components/GamificationProvider';
+import { CustomSelect } from '@/components/CustomSelect';
 
 interface TestResult {
   index: number;
@@ -425,16 +426,18 @@ export default function PracticePage() {
                   borderColor: 'var(--color-border)',
                 }}
               >
-                <select
+                <CustomSelect
                   value={language}
-                  onChange={(e) => setLanguage(e.target.value as JudgeLanguage)}
-                  className="ptit-input py-1.5 text-xs font-bold"
-                >
-                  <option value="cpp">C++ (GCC 13.2)</option>
-                  <option value="python">Python 3</option>
-                  <option value="java">Java 21</option>
-                  <option value="javascript">JavaScript (Node 20)</option>
-                </select>
+                  onChange={(val) => setLanguage(val as JudgeLanguage)}
+                  className="w-48"
+                  buttonClassName="py-1.5 text-xs font-bold"
+                  options={[
+                    { value: 'cpp', label: 'C++ (GCC 13.2)' },
+                    { value: 'python', label: 'Python 3' },
+                    { value: 'java', label: 'Java 21' },
+                    { value: 'javascript', label: 'JavaScript (Node 20)' },
+                  ]}
+                />
 
                 <div className="flex items-center gap-2">
                   <button
@@ -655,17 +658,16 @@ export default function PracticePage() {
                   <span className="font-bold" style={{ color: 'var(--color-text)' }}>
                     Số câu random:
                   </span>
-                  <select
-                    value={desiredCount}
-                    onChange={(e) => setDesiredCount(Number(e.target.value))}
-                    className="ptit-input py-1.5 text-sm font-bold"
-                  >
-                    {[5, 10, 15, 20, 30].map((n) => (
-                      <option key={n} value={n}>
-                        {n} câu ({Math.max(5, n * 2)} phút)
-                      </option>
-                    ))}
-                  </select>
+                  <CustomSelect
+                    value={String(desiredCount)}
+                    onChange={(val) => setDesiredCount(Number(val))}
+                    className="w-44"
+                    buttonClassName="py-1.5 text-sm font-bold"
+                    options={[5, 10, 15, 20, 30].map((n) => ({
+                      value: String(n),
+                      label: `${n} câu (${Math.max(5, n * 2)} phút)`,
+                    }))}
+                  />
                   <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
                     (Khả dụng: <strong>{totalPoolCount}</strong> câu từ {selectedSubjects.length} môn đã tích)
                   </span>

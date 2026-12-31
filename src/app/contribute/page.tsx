@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Upload, CheckCircle2, AlertCircle, FileText, Link2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
+import { CustomSelect } from '@/components/CustomSelect';
 import { ACADEMIC_YEARS, APPROVAL_STATUS_LABELS, EXAM_TYPES, SEMESTERS } from '@/lib/constants';
 import type { ExamWithDetails, Faculty, StorageProvider, SubjectWithFaculty } from '@/types/database';
 
@@ -217,39 +218,38 @@ export default function ContributePage() {
             <label className="mb-1.5 block text-sm font-bold" style={{ color: 'var(--color-text)' }}>
               Lọc theo Khoa
             </label>
-            <select
+            <CustomSelect
               value={facultyId}
-              onChange={(e) => {
-                setFacultyId(e.target.value);
+              onChange={(val) => {
+                setFacultyId(val);
                 setSubjectId('');
               }}
-              className="ptit-input w-full"
-            >
-              <option value="">Tất cả khoa</option>
-              {faculties.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.code} — {f.name}
-                </option>
-              ))}
-            </select>
+              placeholder="Tất cả khoa"
+              searchPlaceholder="Tìm tên hoặc mã khoa..."
+              options={[
+                { value: '', label: 'Tất cả khoa' },
+                ...faculties.map((f) => ({ value: f.id, label: `${f.code} — ${f.name}` })),
+              ]}
+            />
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-bold" style={{ color: 'var(--color-text)' }}>
               Môn học *
             </label>
-            <select
+            <CustomSelect
               required
               value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-              className="ptit-input w-full"
-            >
-              <option value="">-- Chọn môn học PTIT --</option>
-              {filteredSubjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.subject_code} — {s.name}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setSubjectId(val)}
+              placeholder="-- Chọn môn học PTIT --"
+              searchPlaceholder="Tìm mã môn hoặc tên môn..."
+              options={[
+                { value: '', label: '-- Chọn môn học PTIT --' },
+                ...filteredSubjects.map((s) => ({
+                  value: s.id,
+                  label: `${s.subject_code} — ${s.name}`,
+                })),
+              ]}
+            />
           </div>
         </div>
 
@@ -258,49 +258,31 @@ export default function ContributePage() {
             <label className="mb-1.5 block text-sm font-bold" style={{ color: 'var(--color-text)' }}>
               Năm học *
             </label>
-            <select
+            <CustomSelect
               value={academicYear}
-              onChange={(e) => setAcademicYear(e.target.value)}
-              className="ptit-input w-full"
-            >
-              {ACADEMIC_YEARS.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setAcademicYear(val)}
+              options={ACADEMIC_YEARS.map((y) => ({ value: y, label: y }))}
+            />
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-bold" style={{ color: 'var(--color-text)' }}>
               Học kỳ *
             </label>
-            <select
+            <CustomSelect
               value={semester}
-              onChange={(e) => setSemester(e.target.value)}
-              className="ptit-input w-full"
-            >
-              {SEMESTERS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setSemester(val)}
+              options={SEMESTERS.map((s) => ({ value: s, label: s }))}
+            />
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-bold" style={{ color: 'var(--color-text)' }}>
               Loại đề *
             </label>
-            <select
+            <CustomSelect
               value={examType}
-              onChange={(e) => setExamType(e.target.value)}
-              className="ptit-input w-full"
-            >
-              {EXAM_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setExamType(val)}
+              options={EXAM_TYPES.map((t) => ({ value: t, label: t }))}
+            />
           </div>
         </div>
 
@@ -376,15 +358,15 @@ export default function ContributePage() {
                 <label className="mb-1.5 block text-sm font-bold" style={{ color: 'var(--color-text)' }}>
                   Nguồn lưu trữ
                 </label>
-                <select
+                <CustomSelect
                   value={storageProvider}
-                  onChange={(e) => setStorageProvider(e.target.value as StorageProvider)}
-                  className="ptit-input w-full"
-                >
-                  <option value="gdrive">Google Drive</option>
-                  <option value="github">GitHub</option>
-                  <option value="cloudinary">Cloudinary</option>
-                </select>
+                  onChange={(val) => setStorageProvider(val as StorageProvider)}
+                  options={[
+                    { value: 'gdrive', label: 'Google Drive' },
+                    { value: 'github', label: 'GitHub' },
+                    { value: 'cloudinary', label: 'Cloudinary' },
+                  ]}
+                />
               </div>
               <div className="sm:col-span-2">
                 <label className="mb-1.5 block text-sm font-bold" style={{ color: 'var(--color-text)' }}>
