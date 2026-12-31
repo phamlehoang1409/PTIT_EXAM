@@ -291,42 +291,42 @@ export default function PracticePage() {
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border p-1" style={{ borderColor: 'var(--color-border-strong)', backgroundColor: 'var(--color-surface)' }}>
+        <div className="grid w-full grid-cols-3 rounded-xl border p-1 sm:inline-flex sm:w-auto" style={{ borderColor: 'var(--color-border-strong)', backgroundColor: 'var(--color-surface)' }}>
           <button
             type="button"
             onClick={() => setMode('judge')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors"
+            className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-4 sm:text-sm"
             style={{
               backgroundColor: mode === 'judge' ? 'var(--color-primary)' : 'transparent',
               color: mode === 'judge' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
-            <Code2 className="h-4 w-4" />
-            Luyện Code (AC/WA)
+            <Code2 className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="truncate">Code</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('quiz')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
+            className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-4 sm:text-sm"
             style={{
               backgroundColor: mode === 'quiz' ? 'var(--color-primary)' : 'transparent',
               color: mode === 'quiz' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
-            <FileCheck2 className="h-4 w-4" />
-            Thi thử
+            <FileCheck2 className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="truncate">Thi thử</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('flashcard')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
+            className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-4 sm:text-sm"
             style={{
               backgroundColor: mode === 'flashcard' ? 'var(--color-primary)' : 'transparent',
               color: mode === 'flashcard' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
-            <Layers className="h-4 w-4" />
-            Flashcard ({wrongIds.length})
+            <Layers className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="truncate">Flashcard</span>
           </button>
         </div>
       </div>

@@ -123,7 +123,7 @@ export default function ShopPage() {
         </div>
 
         <div
-          className="inline-flex rounded-xl border p-1"
+          className="grid w-full grid-cols-2 rounded-xl border p-1 sm:inline-flex sm:w-auto"
           style={{
             borderColor: 'var(--color-border-strong)',
             backgroundColor: 'var(--color-surface)',
@@ -132,26 +132,26 @@ export default function ShopPage() {
           <button
             type="button"
             onClick={() => setTab('shop')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
             style={{
               backgroundColor: tab === 'shop' ? 'var(--color-primary)' : 'transparent',
               color: tab === 'shop' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
-            <ShoppingBag className="h-4 w-4" />
-            Cửa hàng &amp; Nhiệm vụ
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="truncate">Cửa hàng &amp; NV</span>
           </button>
           <button
             type="button"
             onClick={() => setTab('leaderboard')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
             style={{
               backgroundColor: tab === 'leaderboard' ? 'var(--color-primary)' : 'transparent',
               color: tab === 'leaderboard' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
-            <Trophy className="h-4 w-4" />
-            Đua top
+            <Trophy className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="truncate">Đua top</span>
           </button>
         </div>
       </div>

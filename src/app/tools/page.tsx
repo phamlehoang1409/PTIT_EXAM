@@ -220,7 +220,7 @@ export default function ToolsPage() {
         </div>
 
         <div
-          className="inline-flex rounded-xl border p-1"
+          className="grid w-full grid-cols-2 rounded-xl border p-1 sm:inline-flex sm:w-auto"
           style={{
             borderColor: 'var(--color-border-strong)',
             backgroundColor: 'var(--color-surface)',
@@ -229,26 +229,26 @@ export default function ToolsPage() {
           <button
             type="button"
             onClick={() => setTab('gpa')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
             style={{
               backgroundColor: tab === 'gpa' ? 'var(--color-primary)' : 'transparent',
               color: tab === 'gpa' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
-            <Calculator className="h-4 w-4" />
-            Tính GPA &amp; Điểm thi
+            <Calculator className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="truncate">Tính GPA &amp; Điểm</span>
           </button>
           <button
             type="button"
             onClick={() => setTab('focus')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
             style={{
               backgroundColor: tab === 'focus' ? 'var(--color-primary)' : 'transparent',
               color: tab === 'focus' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
-            <Timer className="h-4 w-4" />
-            Lịch thi &amp; Pomodoro
+            <Timer className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="truncate">Lịch thi &amp; Focus</span>
           </button>
         </div>
       </div>
@@ -416,14 +416,14 @@ export default function ToolsPage() {
               </div>
             </div>
 
-            <form onSubmit={handleAddCourse} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+            <form onSubmit={handleAddCourse} className="grid grid-cols-2 gap-2 sm:grid-cols-12">
               <input
                 type="text"
                 required
                 value={newCourseName}
                 onChange={(e) => setNewCourseName(e.target.value)}
                 placeholder="Tên môn học (VD: Mạng máy tính)"
-                className="ptit-input text-sm sm:col-span-6"
+                className="ptit-input col-span-2 text-sm sm:col-span-6"
               />
               <input
                 type="number"
@@ -446,7 +446,7 @@ export default function ToolsPage() {
                 title="Điểm hệ 10"
                 className="ptit-input text-sm sm:col-span-2"
               />
-              <button type="submit" className="ptit-btn-primary inline-flex items-center justify-center gap-1 py-2 text-xs sm:col-span-2">
+              <button type="submit" className="ptit-btn-primary col-span-2 inline-flex items-center justify-center gap-1 py-2 text-xs sm:col-span-2">
                 <Plus className="h-4 w-4" />
                 Thêm
               </button>

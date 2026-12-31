@@ -73,23 +73,23 @@ export function Navbar() {
         </div>
       </div>
 
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-3 transition-opacity hover:opacity-90"
+          className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-90 sm:shrink-0 sm:gap-3"
         >
           <Image
             src="/ptit-logo.png"
             alt="Logo Học viện Công nghệ Bưu chính Viễn thông"
             width={42}
             height={42}
-            className="h-10 w-10 rounded-full object-contain"
+            className="h-8 w-8 shrink-0 rounded-full object-contain sm:h-10 sm:w-10"
             priority
           />
-          <div className="leading-tight">
+          <div className="min-w-0 leading-tight">
             <div
-              className="text-lg font-bold tracking-tight"
+              className="truncate text-base font-bold tracking-tight sm:text-lg"
               style={{ color: 'var(--color-primary)' }}
             >
               {APP_NAME}
@@ -155,7 +155,7 @@ export function Navbar() {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Flame Streak & Level Pill */}
           <div className="relative">
             <button
