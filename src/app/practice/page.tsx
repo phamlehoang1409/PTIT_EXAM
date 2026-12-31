@@ -3,10 +3,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Code2,
   FileCheck2,
   Flame,
+  Layers,
   Lightbulb,
   Play,
   RotateCcw,
@@ -18,6 +21,7 @@ import {
   BANK_SUBJECTS,
   generateRandomQuiz,
   getEmptyTemplate,
+  QUESTION_BANK,
   type BankQuestion,
   type CodingProblem,
   type JudgeLanguage,
@@ -58,9 +62,39 @@ const DIFFICULTY_XP: Record<CodingProblem['difficulty'], number> = {
   'Cao cấp': 150,
 };
 
+const WRONG_QUESTIONS_KEY = 'ptit-wrong-questions-v1';
+
 export default function PracticePage() {
   const { awardXp } = useGamification();
-  const [mode, setMode] = useState<'quiz' | 'judge'>('judge');
+  const [mode, setMode] = useState<'quiz' | 'judge' | 'flashcard'>('judge');
+
+  // --- FLASHCARD & WRONG ANSWERS STATE ---
+  const [wrongIds, setWrongIds] = useState<number[]>([]);
+  const [flashSubject, setFlashSubject] = useState<string>('ALL');
+  const [onlyWrongMode, setOnlyWrongMode] = useState(false);
+  const [flashIndex, setFlashIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(WRONG_QUESTIONS_KEY);
+      if (raw) setWrongIds(JSON.parse(raw));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const updateWrongIds = (updater: (prev: number[]) => number[]) => {
+    setWrongIds((prev) => {
+      const next = updater(prev);
+      try {
+        window.localStorage.setItem(WRONG_QUESTIONS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   // --- CODE JUDGE STATE (RANDOM PROBLEM + EMPTY SKELETON) ---
   const [difficultyFilter, setDifficultyFilter] = useState<'ALL' | CodingProblem['difficulty']>('ALL');
@@ -223,13 +257,26 @@ export default function PracticePage() {
     if (!submittedQuiz || !quizStarted || generatedQuestions.length === 0) return;
     if (quizAwardedRef.current) return;
     quizAwardedRef.current = true;
+    const wrongInAttempt = generatedQuestions
+      .filter((q) => answers[q.id] !== q.correctIndex)
+      .map((q) => q.id);
+    if (wrongInAttempt.length > 0) {
+      updateWrongIds((prev) => Array.from(new Set([...prev, ...wrongInAttempt])));
+    }
     const xpEarned = 30 + correctCount * 5;
     awardXp(
       xpEarned,
       `Hoàn thành đề thi thử (${correctCount}/${generatedQuestions.length} câu đúng)`,
       'quiz'
     );
-  }, [submittedQuiz, quizStarted, generatedQuestions.length, correctCount, awardXp]);
+  }, [submittedQuiz, quizStarted, generatedQuestions, answers, correctCount, awardXp]);
+
+  const flashCards = QUESTION_BANK.filter((q) => {
+    if (onlyWrongMode && !wrongIds.includes(q.id)) return false;
+    if (flashSubject !== 'ALL' && q.subjectCode !== flashSubject) return false;
+    return true;
+  });
+  const activeFlashCard = flashCards[flashIndex] ?? flashCards[0];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-8">
@@ -260,14 +307,26 @@ export default function PracticePage() {
           <button
             type="button"
             onClick={() => setMode('quiz')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
             style={{
               backgroundColor: mode === 'quiz' ? 'var(--color-primary)' : 'transparent',
               color: mode === 'quiz' ? '#FFFFFF' : 'var(--color-text-secondary)',
             }}
           >
             <FileCheck2 className="h-4 w-4" />
-            Thi thử trắc nghiệm
+            Thi thử
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('flashcard')}
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm"
+            style={{
+              backgroundColor: mode === 'flashcard' ? 'var(--color-primary)' : 'transparent',
+              color: mode === 'flashcard' ? '#FFFFFF' : 'var(--color-text-secondary)',
+            }}
+          >
+            <Layers className="h-4 w-4" />
+            Flashcard ({wrongIds.length})
           </button>
         </div>
       </div>
@@ -917,6 +976,201 @@ export default function PracticePage() {
                   </div>
                 </section>
               )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* MODE: FLASHCARD & WRONG QUESTIONS REVIEW */}
+      {mode === 'flashcard' && (
+        <div className="mx-auto max-w-3xl space-y-4">
+          <div className="ptit-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+            <CustomSelect
+              value={flashSubject}
+              onChange={(val) => {
+                setFlashSubject(val);
+                setFlashIndex(0);
+                setFlipped(false);
+              }}
+              className="w-full sm:w-64"
+              buttonClassName="py-1.5 text-xs font-bold"
+              options={[
+                { value: 'ALL', label: `Tất cả môn (${QUESTION_BANK.length} thẻ)` },
+                ...BANK_SUBJECTS.map((s) => ({
+                  value: s.subjectCode,
+                  label: `${s.subjectCode} — ${s.subjectName} (${s.count})`,
+                })),
+              ]}
+            />
+
+            <button
+              type="button"
+              onClick={() => {
+                setOnlyWrongMode((v) => !v);
+                setFlashIndex(0);
+                setFlipped(false);
+              }}
+              className="rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors"
+              style={{
+                backgroundColor: onlyWrongMode ? 'var(--color-primary)' : 'var(--color-surface)',
+                borderColor: onlyWrongMode ? 'var(--color-primary)' : 'var(--color-border-strong)',
+                color: onlyWrongMode ? '#FFFFFF' : 'var(--color-text)',
+              }}
+            >
+              Ôn câu hay sai ({wrongIds.length})
+            </button>
+          </div>
+
+          {!activeFlashCard ? (
+            <div className="ptit-card rounded-2xl p-10 text-center">
+              <p className="text-sm font-bold" style={{ color: 'var(--color-text)' }}>
+                {onlyWrongMode
+                  ? 'Bạn chưa có câu nào làm sai! Hãy làm 1 đề thi thử hoặc chuyển sang xem toàn bộ thẻ.'
+                  : 'Không có thẻ Flashcard phù hợp.'}
+              </p>
+              {onlyWrongMode && (
+                <button
+                  type="button"
+                  onClick={() => setOnlyWrongMode(false)}
+                  className="ptit-btn-primary mt-3 px-4 py-2 text-xs"
+                >
+                  Xem tất cả Flashcard
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setFlipped((f) => !f)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setFlipped((f) => !f);
+                  }
+                }}
+                className="ptit-card cursor-pointer select-none rounded-2xl p-6 transition-all sm:p-8"
+                style={{
+                  borderColor: flipped ? 'var(--color-primary)' : 'var(--color-border)',
+                  minHeight: '260px',
+                }}
+              >
+                <div className="mb-3 flex items-center justify-between text-xs">
+                  <span className="font-bold" style={{ color: 'var(--color-primary)' }}>
+                    {activeFlashCard.subjectCode} — {activeFlashCard.subjectName}
+                  </span>
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                    style={{
+                      backgroundColor: flipped
+                        ? 'var(--color-primary-soft)'
+                        : 'var(--color-surface-muted)',
+                      color: flipped ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                    }}
+                  >
+                    {flipped ? 'MẶT SAU: ĐÁP ÁN' : 'MẶT TRƯỚC: CHẠM ĐỂ LẬT'}
+                  </span>
+                </div>
+
+                {!flipped ? (
+                  <div className="space-y-3">
+                    <h2 className="text-lg font-bold leading-snug" style={{ color: 'var(--color-text)' }}>
+                      {activeFlashCard.question}
+                    </h2>
+                    <div className="grid grid-cols-1 gap-2 pt-2 text-sm sm:grid-cols-2">
+                      {activeFlashCard.options.map((opt, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-lg border px-3 py-2"
+                          style={{
+                            borderColor: 'var(--color-border)',
+                            backgroundColor: 'var(--color-bg)',
+                          }}
+                        >
+                          <strong>{String.fromCharCode(65 + idx)}.</strong> {opt}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="badge-approved inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold">
+                      <CheckCircle2 className="h-4 w-4" />
+                      Đáp án {String.fromCharCode(65 + activeFlashCard.correctIndex)}:{' '}
+                      {activeFlashCard.options[activeFlashCard.correctIndex]}
+                    </div>
+                    <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+                      <strong>Giải thích:</strong> {activeFlashCard.explanation}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFlipped(false);
+                      setFlashIndex((i) => (i - 1 + flashCards.length) % flashCards.length);
+                    }}
+                    className="ptit-btn-secondary inline-flex items-center gap-1 px-3 py-2 text-xs"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Trước
+                  </button>
+                  <span className="text-xs font-bold" style={{ color: 'var(--color-text-muted)' }}>
+                    {flashIndex + 1} / {flashCards.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFlipped(false);
+                      setFlashIndex((i) => (i + 1) % flashCards.length);
+                    }}
+                    className="ptit-btn-secondary inline-flex items-center gap-1 px-3 py-2 text-xs"
+                  >
+                    Sau
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFlipped(false);
+                      setFlashIndex(Math.floor(Math.random() * flashCards.length));
+                    }}
+                    className="ptit-btn-secondary inline-flex items-center gap-1 px-3 py-2 text-xs"
+                    title="Ngẫu nhiên"
+                  >
+                    <Shuffle className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {wrongIds.includes(activeFlashCard.id) ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateWrongIds((prev) => prev.filter((id) => id !== activeFlashCard.id))
+                    }
+                    className="ptit-btn-primary px-3.5 py-2 text-xs"
+                  >
+                    Đã thuộc (Xóa khỏi câu sai)
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateWrongIds((prev) =>
+                        prev.includes(activeFlashCard.id) ? prev : [...prev, activeFlashCard.id]
+                      )
+                    }
+                    className="ptit-btn-secondary px-3.5 py-2 text-xs"
+                  >
+                    Lưu vào câu hay sai
+                  </button>
+                )}
+              </div>
             </>
           )}
         </div>

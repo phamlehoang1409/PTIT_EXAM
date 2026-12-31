@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
+  CheckCircle2,
   Coins,
   Crown,
   Flame,
+  Gift,
   Shield,
   ShoppingBag,
   Sparkles,
@@ -14,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import {
+  DAILY_QUESTS,
   getLevelFromXp,
   getRankTitle,
   SHOP_ITEMS,
@@ -60,10 +63,33 @@ export default function ShopPage() {
     doubleXpUntil,
     unlockedBadges,
     rankTitle,
+    dailyDownloads,
+    dailyQuizzes,
+    dailyAc,
+    dailyClaimed,
     buyItem,
+    claimDailyQuest,
   } = useGamification();
 
   const [tab, setTab] = useState<'shop' | 'leaderboard'>('shop');
+  const [serverBoard, setServerBoard] = useState<LeaderboardEntry[]>([]);
+  const [isLiveBoard, setIsLiveBoard] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await fetch('/api/gamification', { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.synced && Array.isArray(json.leaderboard) && json.leaderboard.length > 0) {
+          setServerBoard(json.leaderboard);
+          setIsLiveBoard(true);
+        }
+      } catch {
+        // fallback gracefully
+      }
+    })();
+  }, [xp]);
 
   const leaderboard = useMemo(() => {
     const me: LeaderboardEntry = {
@@ -75,8 +101,13 @@ export default function ShopPage() {
       badges: unlockedBadges,
       isMe: true,
     };
-    return [...PEER_STUDENTS, me].sort((a, b) => b.xp - a.xp);
-  }, [user, xp, streak, unlockedBadges]);
+    const base = isLiveBoard
+      ? serverBoard.some((e) => e.isMe)
+        ? serverBoard
+        : [...serverBoard, me]
+      : [...PEER_STUDENTS, me];
+    return [...base].sort((a, b) => b.xp - a.xp);
+  }, [isLiveBoard, serverBoard, user, xp, streak, unlockedBadges]);
 
   const myRank = leaderboard.findIndex((e) => e.isMe) + 1;
 
@@ -86,10 +117,10 @@ export default function ShopPage() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl" style={{ color: 'var(--color-text)' }}>
-            Cửa hàng Xu &amp; Đua top học tập
+            Cửa hàng Xu, Nhiệm vụ &amp; Đua top
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--color-text-muted)' }}>
-            Tích xu mỗi khi tải tài liệu, thi thử trắc nghiệm &amp; giải code AC để đổi tiện ích.
+            Hoàn thành nhiệm vụ mỗi ngày để nhận thêm Xu PTIT, mua tiện ích và leo bảng xếp hạng.
           </p>
         </div>
 
@@ -110,7 +141,7 @@ export default function ShopPage() {
             }}
           >
             <ShoppingBag className="h-4 w-4" />
-            Cửa hàng
+            Cửa hàng &amp; Nhiệm vụ
           </button>
           <button
             type="button"
@@ -172,63 +203,138 @@ export default function ShopPage() {
         </div>
       </div>
 
-      {/* SHOP TAB */}
+      {/* SHOP + DAILY QUESTS TAB */}
       {tab === 'shop' && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {SHOP_ITEMS.map((item) => {
-            const ownedBadge = item.category === 'badge' && unlockedBadges.includes(item.id);
-            const canAfford = coins >= item.price;
-            return (
-              <div key={item.id} className="ptit-card flex flex-col justify-between gap-4 rounded-2xl p-5">
-                <div className="flex items-start gap-3.5">
+        <div className="space-y-6">
+          {/* Daily Quests */}
+          <section className="ptit-card rounded-2xl p-5">
+            <div className="mb-3 flex items-center gap-2">
+              <Gift className="h-5 w-5" style={{ color: 'var(--color-primary)' }} />
+              <h2 className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
+                Nhiệm vụ hàng ngày
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {DAILY_QUESTS.map((q) => {
+                const progress =
+                  q.id === 'quest_download'
+                    ? dailyDownloads
+                    : q.id === 'quest_quiz'
+                    ? dailyQuizzes
+                    : dailyAc;
+                const done = progress >= q.target;
+                const claimed = dailyClaimed.includes(q.id);
+                return (
                   <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: 'var(--color-surface-muted)' }}
+                    key={q.id}
+                    className="flex flex-col justify-between gap-3 rounded-xl border p-3.5"
+                    style={{
+                      borderColor: claimed
+                        ? 'var(--color-success-border)'
+                        : done
+                        ? 'var(--color-primary)'
+                        : 'var(--color-border)',
+                      backgroundColor: 'var(--color-bg)',
+                    }}
                   >
-                    {ITEM_ICON[item.id]}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-bold" style={{ color: 'var(--color-text)' }}>
-                        {item.name}
-                      </h2>
-                      {item.id === 'streak_freeze' && streakFreezes > 0 && (
-                        <span className="badge-approved rounded px-1.5 py-0.5 text-[10px] font-bold">
-                          Đang có {streakFreezes}
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold" style={{ color: 'var(--color-text)' }}>
+                          {q.title}
                         </span>
-                      )}
-                      {ownedBadge && (
-                        <span className="badge-approved rounded px-1.5 py-0.5 text-[10px] font-bold">
-                          Đã sở hữu
+                        <span className="text-[11px] font-bold" style={{ color: 'var(--color-text-muted)' }}>
+                          {Math.min(progress, q.target)}/{q.target}
                         </span>
-                      )}
+                      </div>
+                      <p className="mt-1 text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+                        {q.description}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-                      {item.description}
-                    </p>
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-xs font-bold text-amber-500">
+                        +{q.rewardXp} XP • +{q.rewardCoins} xu
+                      </span>
+                      <button
+                        type="button"
+                        disabled={!done || claimed}
+                        onClick={() => claimDailyQuest(q.id)}
+                        className="ptit-btn-primary inline-flex items-center gap-1 px-3 py-1 text-xs disabled:opacity-50"
+                      >
+                        {claimed ? (
+                          <>
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Đã nhận
+                          </>
+                        ) : done ? (
+                          'Nhận thưởng'
+                        ) : (
+                          'Chưa xong'
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Shop Items */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {SHOP_ITEMS.map((item) => {
+              const ownedBadge = item.category === 'badge' && unlockedBadges.includes(item.id);
+              const canAfford = coins >= item.price;
+              return (
+                <div key={item.id} className="ptit-card flex flex-col justify-between gap-4 rounded-2xl p-5">
+                  <div className="flex items-start gap-3.5">
+                    <div
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
+                      style={{ backgroundColor: 'var(--color-surface-muted)' }}
+                    >
+                      {ITEM_ICON[item.id]}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-base font-bold" style={{ color: 'var(--color-text)' }}>
+                          {item.name}
+                        </h2>
+                        {item.id === 'streak_freeze' && streakFreezes > 0 && (
+                          <span className="badge-approved rounded px-1.5 py-0.5 text-[10px] font-bold">
+                            Đang có {streakFreezes}
+                          </span>
+                        )}
+                        {ownedBadge && (
+                          <span className="badge-approved rounded px-1.5 py-0.5 text-[10px] font-bold">
+                            Đã sở hữu
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className="flex items-center justify-between border-t pt-3"
+                    style={{ borderColor: 'var(--color-border)' }}
+                  >
+                    <span className="inline-flex items-center gap-1 text-sm font-bold text-amber-500">
+                      <Coins className="h-4 w-4" />
+                      {item.price} xu
+                    </span>
+                    <button
+                      type="button"
+                      disabled={ownedBadge || !canAfford}
+                      onClick={() => buyItem(item.id)}
+                      className="ptit-btn-primary px-4 py-1.5 text-xs disabled:opacity-50"
+                    >
+                      {ownedBadge ? 'Đã sở hữu' : canAfford ? 'Mua ngay' : 'Chưa đủ xu'}
+                    </button>
                   </div>
                 </div>
-
-                <div
-                  className="flex items-center justify-between border-t pt-3"
-                  style={{ borderColor: 'var(--color-border)' }}
-                >
-                  <span className="inline-flex items-center gap-1 text-sm font-bold text-amber-500">
-                    <Coins className="h-4 w-4" />
-                    {item.price} xu
-                  </span>
-                  <button
-                    type="button"
-                    disabled={ownedBadge || !canAfford}
-                    onClick={() => buyItem(item.id)}
-                    className="ptit-btn-primary px-4 py-1.5 text-xs disabled:opacity-50"
-                  >
-                    {ownedBadge ? 'Đã sở hữu' : canAfford ? 'Mua ngay' : 'Chưa đủ xu'}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -245,6 +351,11 @@ export default function ShopPage() {
             <div className="flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--color-text)' }}>
               <Trophy className="h-4 w-4 text-amber-500" />
               Bảng đua top học tập PTIT
+              {isLiveBoard && (
+                <span className="badge-approved rounded px-1.5 py-0.5 text-[10px] font-bold">
+                  Live Supabase
+                </span>
+              )}
             </div>
             <span className="text-xs font-bold" style={{ color: 'var(--color-primary)' }}>
               Hạng của bạn: #{myRank}

@@ -18,6 +18,12 @@ export const metadata: Metadata = {
   description: `Nền tảng tổng hợp, tìm kiếm và chia sẻ bộ đề ôn thi các môn học của ${INSTITUTE_NAME} (PTIT).`,
   icons: {
     icon: '/ptit-logo.png',
+    apple: '/ptit-logo.png',
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: APP_NAME,
   },
 };
 

@@ -1,7 +1,8 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Flame, Sparkles, Trophy } from 'lucide-react';
+import { useAuth } from './AuthProvider';
 
 const STORAGE_KEY = 'ptit-exam-hub-gamification-v1';
 
@@ -44,6 +45,42 @@ export const SHOP_ITEMS: ShopItem[] = [
   },
 ];
 
+export interface DailyQuest {
+  id: 'quest_download' | 'quest_quiz' | 'quest_ac';
+  title: string;
+  description: string;
+  target: number;
+  rewardXp: number;
+  rewardCoins: number;
+}
+
+export const DAILY_QUESTS: DailyQuest[] = [
+  {
+    id: 'quest_download',
+    title: 'Ôn tập tài liệu',
+    description: 'Tải xuống 1 đề thi hoặc giáo trình hôm nay',
+    target: 1,
+    rewardXp: 20,
+    rewardCoins: 25,
+  },
+  {
+    id: 'quest_quiz',
+    title: 'Sĩ tử thi thử',
+    description: 'Hoàn thành 1 đề thi thử trắc nghiệm hôm nay',
+    target: 1,
+    rewardXp: 35,
+    rewardCoins: 40,
+  },
+  {
+    id: 'quest_ac',
+    title: 'Chiến thần CodePTIT',
+    description: 'Giải đúng (AC) 1 bài tập lập trình hôm nay',
+    target: 1,
+    rewardXp: 50,
+    rewardCoins: 60,
+  },
+];
+
 export interface GamificationState {
   xp: number;
   coins: number;
@@ -55,6 +92,11 @@ export interface GamificationState {
   totalDownloads: number;
   totalQuizzes: number;
   totalAc: number;
+  dailyDate: string | null;
+  dailyDownloads: number;
+  dailyQuizzes: number;
+  dailyAc: number;
+  dailyClaimed: string[];
 }
 
 interface ToastItem {
@@ -74,6 +116,7 @@ interface GamificationContextValue extends GamificationState {
   isDoubleXpActive: boolean;
   awardXp: (amount: number, reason: string, stat?: 'download' | 'quiz' | 'ac') => void;
   buyItem: (itemId: ShopItem['id']) => { ok: boolean; message: string };
+  claimDailyQuest: (questId: DailyQuest['id']) => { ok: boolean; message: string };
 }
 
 const DEFAULT_STATE: GamificationState = {
@@ -87,6 +130,11 @@ const DEFAULT_STATE: GamificationState = {
   totalDownloads: 0,
   totalQuizzes: 0,
   totalAc: 0,
+  dailyDate: null,
+  dailyDownloads: 0,
+  dailyQuizzes: 0,
+  dailyAc: 0,
+  dailyClaimed: [],
 };
 
 function getDateKey(date = new Date()): string {
@@ -117,9 +165,11 @@ export function getRankTitle(level: number): string {
 const GamificationContext = createContext<GamificationContextValue | undefined>(undefined);
 
 export function GamificationProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   const [state, setState] = useState<GamificationState>(DEFAULT_STATE);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     try {
@@ -131,6 +181,7 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
         // Reset streak if missed more than 1 full day
         const stillAlive =
           parsed.lastStudyDate === today || parsed.lastStudyDate === yesterday;
+        const isSameDaily = parsed.dailyDate === today;
         setState({
           xp: Number(parsed.xp || 0),
           coins: typeof parsed.coins === 'number' ? parsed.coins : 50,
@@ -142,6 +193,11 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
           totalDownloads: Number(parsed.totalDownloads || 0),
           totalQuizzes: Number(parsed.totalQuizzes || 0),
           totalAc: Number(parsed.totalAc || 0),
+          dailyDate: today,
+          dailyDownloads: isSameDaily ? Number(parsed.dailyDownloads || 0) : 0,
+          dailyQuizzes: isSameDaily ? Number(parsed.dailyQuizzes || 0) : 0,
+          dailyAc: isSameDaily ? Number(parsed.dailyAc || 0) : 0,
+          dailyClaimed: isSameDaily && Array.isArray(parsed.dailyClaimed) ? parsed.dailyClaimed : [],
         });
       }
     } catch {
@@ -150,6 +206,74 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
       setHydrated(true);
     }
   }, []);
+
+  // Sync from Supabase when user signs in
+  useEffect(() => {
+    if (!hydrated || !user) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch('/api/gamification', { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const json = await res.json();
+        const me = json.me as Record<string, unknown> | null;
+        if (!me || cancelled) return;
+        const serverXp = Number(me.xp || 0);
+        setState((prev) => {
+          if (serverXp <= prev.xp) return prev;
+          const today = getDateKey();
+          const isSameDaily = me.daily_date === today;
+          const merged: GamificationState = {
+            xp: serverXp,
+            coins: Number(me.coins ?? prev.coins),
+            streak: Number(me.streak ?? prev.streak),
+            streakFreezes: Number(me.streak_freezes ?? prev.streakFreezes),
+            doubleXpUntil: (me.double_xp_until as string | null) ?? prev.doubleXpUntil,
+            unlockedBadges: Array.isArray(me.unlocked_badges)
+              ? (me.unlocked_badges as string[])
+              : prev.unlockedBadges,
+            lastStudyDate: (me.last_study_date as string | null) ?? prev.lastStudyDate,
+            totalDownloads: Number(me.total_downloads ?? prev.totalDownloads),
+            totalQuizzes: Number(me.total_quizzes ?? prev.totalQuizzes),
+            totalAc: Number(me.total_ac ?? prev.totalAc),
+            dailyDate: today,
+            dailyDownloads: isSameDaily ? Number(me.daily_downloads || 0) : 0,
+            dailyQuizzes: isSameDaily ? Number(me.daily_quizzes || 0) : 0,
+            dailyAc: isSameDaily ? Number(me.daily_ac || 0) : 0,
+            dailyClaimed:
+              isSameDaily && Array.isArray(me.daily_claimed) ? (me.daily_claimed as string[]) : [],
+          };
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          } catch {
+            // ignore
+          }
+          return merged;
+        });
+      } catch {
+        // ignore network errors
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, user]);
+
+  // Debounced sync to Supabase when logged in
+  useEffect(() => {
+    if (!hydrated || !user) return;
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = setTimeout(() => {
+      void fetch('/api/gamification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state),
+      }).catch(() => {});
+    }, 800);
+    return () => {
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    };
+  }, [hydrated, user, state]);
 
   const pushToast = useCallback((message: string, sub?: string, isLevelUp = false) => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -192,6 +316,7 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
           streakLit = true;
         }
 
+        const isSameDaily = prev.dailyDate === today;
         const next: GamificationState = {
           ...prev,
           xp: newXp,
@@ -202,6 +327,11 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
           totalDownloads: prev.totalDownloads + (stat === 'download' ? 1 : 0),
           totalQuizzes: prev.totalQuizzes + (stat === 'quiz' ? 1 : 0),
           totalAc: prev.totalAc + (stat === 'ac' ? 1 : 0),
+          dailyDate: today,
+          dailyDownloads: (isSameDaily ? prev.dailyDownloads : 0) + (stat === 'download' ? 1 : 0),
+          dailyQuizzes: (isSameDaily ? prev.dailyQuizzes : 0) + (stat === 'quiz' ? 1 : 0),
+          dailyAc: (isSameDaily ? prev.dailyAc : 0) + (stat === 'ac' ? 1 : 0),
+          dailyClaimed: isSameDaily ? prev.dailyClaimed : [],
         };
 
         try {
@@ -279,6 +409,62 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
     [state, pushToast]
   );
 
+  const claimDailyQuest = useCallback(
+    (questId: DailyQuest['id']): { ok: boolean; message: string } => {
+      const quest = DAILY_QUESTS.find((q) => q.id === questId);
+      if (!quest) return { ok: false, message: 'Nhiệm vụ không tồn tại.' };
+      const today = getDateKey();
+      const isSameDaily = state.dailyDate === today;
+      const claimed = isSameDaily ? state.dailyClaimed : [];
+      if (claimed.includes(questId)) {
+        return { ok: false, message: 'Bạn đã nhận thưởng nhiệm vụ này hôm nay rồi.' };
+      }
+
+      const currentProgress =
+        questId === 'quest_download'
+          ? isSameDaily
+            ? state.dailyDownloads
+            : 0
+          : questId === 'quest_quiz'
+          ? isSameDaily
+            ? state.dailyQuizzes
+            : 0
+          : isSameDaily
+          ? state.dailyAc
+          : 0;
+
+      if (currentProgress < quest.target) {
+        return { ok: false, message: 'Bạn chưa hoàn thành nhiệm vụ này.' };
+      }
+
+      const prevLevel = getLevelFromXp(state.xp);
+      const nextXp = state.xp + quest.rewardXp;
+      const nextLevel = getLevelFromXp(nextXp);
+      const next: GamificationState = {
+        ...state,
+        xp: nextXp,
+        coins: state.coins + quest.rewardCoins,
+        dailyDate: today,
+        dailyClaimed: [...claimed, questId],
+      };
+
+      setState(next);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+
+      pushToast(
+        `Hoàn thành nhiệm vụ: ${quest.title}`,
+        `+${quest.rewardXp} XP • +${quest.rewardCoins} xu`,
+        nextLevel > prevLevel
+      );
+      return { ok: true, message: 'Đã nhận thưởng!' };
+    },
+    [state, pushToast]
+  );
+
   const today = hydrated ? getDateKey() : '';
   const isActiveToday = Boolean(today && state.lastStudyDate === today);
   const isDoubleXpActive = Boolean(
@@ -303,6 +489,7 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
         isDoubleXpActive,
         awardXp,
         buyItem,
+        claimDailyQuest,
       }}
     >
       {children}
