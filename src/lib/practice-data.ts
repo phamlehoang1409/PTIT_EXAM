@@ -1,0 +1,357 @@
+export type JudgeLanguage = 'cpp' | 'python' | 'java' | 'javascript';
+
+export interface JudgeTestCase {
+  input: string;
+  expected: string;
+  isHidden?: boolean;
+}
+
+export interface CodingProblem {
+  id: string;
+  code: string;
+  title: string;
+  difficulty: 'Dễ' | 'Trung bình' | 'Khó';
+  subjectCode: string;
+  description: string;
+  inputFormat: string;
+  outputFormat: string;
+  testCases: JudgeTestCase[];
+  starterCode: Record<JudgeLanguage, string>;
+  hint: string;
+}
+
+export interface MockQuestion {
+  id: number;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  explanation: string;
+}
+
+export interface MockExamSet {
+  id: string;
+  subjectCode: string;
+  title: string;
+  durationMinutes: number;
+  questions: MockQuestion[];
+}
+
+export const CODING_PROBLEMS: CodingProblem[] = [
+  {
+    id: 'prob-sum',
+    code: 'CPP0101',
+    title: 'Tính tổng 1 đến N',
+    difficulty: 'Dễ',
+    subjectCode: 'INT1155',
+    description:
+      'Cho số nguyên dương N. Hãy tính tổng S = 1 + 2 + 3 + ... + N. (Lưu ý dùng kiểu 64-bit để tránh tràn số khi N lớn.)',
+    inputFormat: 'Một dòng chứa số nguyên dương N (1 ≤ N ≤ 10^9).',
+    outputFormat: 'In ra tổng S trên một dòng.',
+    testCases: [
+      { input: '10', expected: '55' },
+      { input: '100', expected: '5050' },
+      { input: '1', expected: '1', isHidden: true },
+      { input: '100000', expected: '5000050000', isHidden: true },
+    ],
+    starterCode: {
+      cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    if (cin >> n) {\n        cout << n * (n + 1) / 2;\n    }\n    return 0;\n}`,
+      python: `import sys\nn = int(sys.stdin.read().strip())\nprint(n * (n + 1) // 2)`,
+      java: `import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        long n = sc.nextLong();\n        System.out.print(n * (n + 1) / 2);\n    }\n}`,
+      javascript: `const fs = require('fs');\nconst n = BigInt(fs.readFileSync(0, 'utf8').trim());\nconsole.log((n * (n + 1n) / 2n).toString());`,
+    },
+    hint: 'Áp dụng công thức cấp số cộng: S = N * (N + 1) / 2.',
+  },
+  {
+    id: 'prob-prime',
+    code: 'CPP0123',
+    title: 'Kiểm tra số nguyên tố',
+    difficulty: 'Dễ',
+    subjectCode: 'INT1306',
+    description: 'Cho số nguyên N. Kiểm tra xem N có phải là số nguyên tố hay không.',
+    inputFormat: 'Một số nguyên N (0 ≤ N ≤ 10^9).',
+    outputFormat: 'In ra YES nếu N là số nguyên tố, ngược lại in ra NO.',
+    testCases: [
+      { input: '7', expected: 'YES' },
+      { input: '1', expected: 'NO' },
+      { input: '2', expected: 'YES', isHidden: true },
+      { input: '99', expected: 'NO', isHidden: true },
+      { input: '97', expected: 'YES', isHidden: true },
+    ],
+    starterCode: {
+      cpp: `#include <iostream>\nusing namespace std;\n\nbool isPrime(long long n) {\n    if (n < 2) return false;\n    for (long long i = 2; i * i <= n; i++) {\n        if (n % i == 0) return false;\n    }\n    return true;\n}\n\nint main() {\n    long long n;\n    cin >> n;\n    cout << (isPrime(n) ? "YES" : "NO");\n    return 0;\n}`,
+      python: `import sys\nn = int(sys.stdin.read().strip())\ndef is_prime(x):\n    if x < 2: return False\n    i = 2\n    while i * i <= x:\n        if x % i == 0: return False\n        i += 1\n    return True\nprint("YES" if is_prime(n) else "NO")`,
+      java: `import java.util.*;\npublic class Main {\n    static boolean isPrime(long n) {\n        if (n < 2) return false;\n        for (long i = 2; i * i <= n; i++) if (n % i == 0) return false;\n        return true;\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print(isPrime(sc.nextLong()) ? "YES" : "NO");\n    }\n}`,
+      javascript: `const fs = require('fs');\nconst n = Number(fs.readFileSync(0, 'utf8').trim());\nlet ok = n >= 2;\nfor (let i = 2; i * i <= n && ok; i++) if (n % i === 0) ok = false;\nconsole.log(ok ? 'YES' : 'NO');`,
+    },
+    hint: 'Chỉ cần duyệt ước i từ 2 đến sqrt(N). Lưu ý N < 2 trả về NO.',
+  },
+  {
+    id: 'prob-gcd',
+    code: 'CPP0122',
+    title: 'Ước số chung lớn nhất (GCD)',
+    difficulty: 'Dễ',
+    subjectCode: 'INT1306',
+    description: 'Cho hai số nguyên dương a và b. Hãy tìm ước số chung lớn nhất (GCD) của a và b.',
+    inputFormat: 'Một dòng gồm hai số nguyên dương a, b cách nhau bởi dấu cách.',
+    outputFormat: 'In ra GCD(a, b).',
+    testCases: [
+      { input: '12 18', expected: '6' },
+      { input: '7 13', expected: '1' },
+      { input: '100 25', expected: '25', isHidden: true },
+      { input: '48 64', expected: '16', isHidden: true },
+    ],
+    starterCode: {
+      cpp: `#include <iostream>\nusing namespace std;\n\nlong long gcd(long long a, long long b) {\n    while (b != 0) {\n        long long r = a % b;\n        a = b;\n        b = r;\n    }\n    return a;\n}\n\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << gcd(a, b);\n    return 0;\n}`,
+      python: `import math, sys\na, b = map(int, sys.stdin.read().split())\nprint(math.gcd(a, b))`,
+      java: `import java.util.*;\npublic class Main {\n    static long gcd(long a, long b) {\n        return b == 0 ? a : gcd(b, a % b);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print(gcd(sc.nextLong(), sc.nextLong()));\n    }\n}`,
+      javascript: `const fs = require('fs');\nlet [a, b] = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nwhile (b) { const t = a % b; a = b; b = t; }\nconsole.log(a);`,
+    },
+    hint: 'Dùng thuật toán Euclid: lặp b != 0 thì (a, b) = (b, a % b).',
+  },
+  {
+    id: 'prob-fibo',
+    code: 'DSA0105',
+    title: 'Số Fibonacci thứ N',
+    difficulty: 'Trung bình',
+    subjectCode: 'INT1306',
+    description:
+      'Dãy Fibonacci định nghĩa F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2). Hãy tính F(N).',
+    inputFormat: 'Một số nguyên N (0 ≤ N ≤ 50).',
+    outputFormat: 'In ra F(N).',
+    testCases: [
+      { input: '0', expected: '0' },
+      { input: '10', expected: '55' },
+      { input: '20', expected: '6765', isHidden: true },
+      { input: '30', expected: '832040', isHidden: true },
+    ],
+    starterCode: {
+      cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    long long a = 0, b = 1;\n    for (int i = 0; i < n; i++) {\n        long long c = a + b;\n        a = b;\n        b = c;\n    }\n    cout << a;\n    return 0;\n}`,
+      python: `import sys\nn = int(sys.stdin.read().strip())\na, b = 0, 1\nfor _ in range(n):\n    a, b = b, a + b\nprint(a)`,
+      java: `import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long a = 0, b = 1;\n        for (int i = 0; i < n; i++) { long c = a + b; a = b; b = c; }\n        System.out.print(a);\n    }\n}`,
+      javascript: `const fs = require('fs');\nconst n = Number(fs.readFileSync(0, 'utf8').trim());\nlet a = 0n, b = 1n;\nfor (let i = 0; i < n; i++) [a, b] = [b, a + b];\nconsole.log(a.toString());`,
+    },
+    hint: 'Dùng quy hoạch động / hai biến lặp để đạt độ phức tạp O(N) thay vì đệ quy O(2^N).',
+  },
+  {
+    id: 'prob-palindrome',
+    code: 'STR0204',
+    title: 'Kiểm tra chuỗi đối xứng (Palindrome)',
+    difficulty: 'Dễ',
+    subjectCode: 'INT1332',
+    description:
+      'Cho một xâu ký tự S (không chứa khoảng trắng). Kiểm tra S có đọc xuôi và đọc ngược giống nhau hay không.',
+    inputFormat: 'Một dòng chứa xâu S.',
+    outputFormat: 'In ra YES nếu S là palindrome, ngược lại in ra NO.',
+    testCases: [
+      { input: 'racecar', expected: 'YES' },
+      { input: 'ptit', expected: 'NO' },
+      { input: 'abba', expected: 'YES', isHidden: true },
+      { input: 'abcba', expected: 'YES', isHidden: true },
+    ],
+    starterCode: {
+      cpp: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    int l = 0, r = (int)s.size() - 1;\n    bool ok = true;\n    while (l < r) {\n        if (s[l++] != s[r--]) { ok = false; break; }\n    }\n    cout << (ok ? "YES" : "NO");\n    return 0;\n}`,
+      python: `import sys\ns = sys.stdin.read().strip()\nprint("YES" if s == s[::-1] else "NO")`,
+      java: `import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        String rev = new StringBuilder(s).reverse().toString();\n        System.out.print(s.equals(rev) ? "YES" : "NO");\n    }\n}`,
+      javascript: `const fs = require('fs');\nconst s = fs.readFileSync(0, 'utf8').trim();\nconst rev = s.split('').reverse().join('');\nconsole.log(s === rev ? 'YES' : 'NO');`,
+    },
+    hint: 'So sánh ký tự ở hai đầu trái/phải dần tiến vào giữa.',
+  },
+  {
+    id: 'prob-sort-array',
+    code: 'DSA0601',
+    title: 'Sắp xếp mảng tăng dần',
+    difficulty: 'Trung bình',
+    subjectCode: 'INT1306',
+    description:
+      'Cho mảng A gồm N số nguyên. Hãy sắp xếp mảng A theo thứ tự không giảm (tăng dần).',
+    inputFormat: 'Dòng 1: số nguyên N. Dòng 2: N số nguyên cách nhau bởi dấu cách.',
+    outputFormat: 'In ra N số sau khi sắp xếp trên một dòng, cách nhau một dấu cách.',
+    testCases: [
+      { input: '5\n5 2 9 1 3', expected: '1 2 3 5 9' },
+      { input: '4\n-1 0 10 -5', expected: '-5 -1 0 10' },
+      { input: '3\n7 7 1', expected: '1 7 7', isHidden: true },
+    ],
+    starterCode: {
+      cpp: `#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a.begin(), a.end());\n    for (int i = 0; i < n; i++) {\n        if (i) cout << " ";\n        cout << a[i];\n    }\n    return 0;\n}`,
+      python: `import sys\ndata = list(map(int, sys.stdin.read().split()))\nn = data[0]\narr = sorted(data[1:1+n])\nprint(" ".join(map(str, arr)))`,
+      java: `import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long[] a = new long[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextLong();\n        Arrays.sort(a);\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < n; i++) {\n            if (i > 0) sb.append(" ");\n            sb.append(a[i]);\n        }\n        System.out.print(sb);\n    }\n}`,
+      javascript: `const fs = require('fs');\nconst nums = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nconst arr = nums.slice(1, 1 + nums[0]).sort((a, b) => a - b);\nconsole.log(arr.join(' '));`,
+    },
+    hint: 'Trong C++ dùng std::sort, Python dùng sorted(), JS nhớ truyền comparator (a, b) => a - b.',
+  },
+];
+
+export const MOCK_EXAMS: MockExamSet[] = [
+  {
+    id: 'mock-dsa',
+    subjectCode: 'INT1306',
+    title: 'Đề thi thử CTDL & Giải thuật (INT1306) — Có đáp án & giải thích',
+    durationMinutes: 15,
+    questions: [
+      {
+        id: 1,
+        question: 'Độ phức tạp thời gian trung bình của thuật toán QuickSort là bao nhiêu?',
+        options: ['O(n)', 'O(n log n)', 'O(n²)', 'O(log n)'],
+        correctIndex: 1,
+        explanation: 'QuickSort chia đôi mảng trung bình log n mức, mỗi mức duyệt O(n) nên trung bình là O(n log n).',
+      },
+      {
+        id: 2,
+        question: 'Cấu trúc dữ liệu nào hoạt động theo nguyên lý LIFO (Vào sau ra trước)?',
+        options: ['Queue (Hàng đợi)', 'Stack (Ngăn xếp)', 'Linked List', 'Binary Heap'],
+        correctIndex: 1,
+        explanation: 'Stack (ngăn xếp) thực hiện push/pop ở cùng một đầu đỉnh (LIFO).',
+      },
+      {
+        id: 3,
+        question: 'Tìm kiếm nhị phân (Binary Search) chỉ áp dụng đúng khi mảng đã được:',
+        options: ['Chứa toàn số dương', 'Sắp xếp có thứ tự', 'Không có phần tử trùng', 'Có số phần tử chẵn'],
+        correctIndex: 1,
+        explanation: 'Binary Search loại bỏ nửa mảng dựa trên quan hệ thứ tự nên bắt buộc mảng đã sắp xếp.',
+      },
+      {
+        id: 4,
+        question: 'Duyệt cây nhị phân tìm kiếm (BST) theo thứ tự nào sẽ cho dãy tăng dần?',
+        options: ['Pre-order (NLR)', 'In-order (LNR)', 'Post-order (LRN)', 'BFS (theo mức)'],
+        correctIndex: 1,
+        explanation: 'Duyệt In-order (Trái → Gốc → Phải) trên BST luôn cho kết quả tăng dần.',
+      },
+      {
+        id: 5,
+        question: 'Thuật toán BFS (duyệt đồ thị theo chiều rộng) sử dụng cấu trúc dữ liệu nào?',
+        options: ['Stack', 'Queue', 'Min Heap', 'Disjoint Set'],
+        correctIndex: 1,
+        explanation: 'BFS thăm các đỉnh theo từng lớp từ gần đến xa nên dùng Queue (FIFO).',
+      },
+      {
+        id: 6,
+        question: 'Trong bảng băm (Hash Table), kỹ thuật nào dùng danh sách liên kết để xử lý đụng độ?',
+        options: ['Linear Probing', 'Separate Chaining', 'Quadratic Probing', 'Double Hashing'],
+        correctIndex: 1,
+        explanation: 'Separate Chaining lưu các phần tử cùng chỉ số băm vào một danh sách liên kết tại bucket đó.',
+      },
+    ],
+  },
+  {
+    id: 'mock-db',
+    subjectCode: 'INT1313',
+    title: 'Đề thi thử Cơ sở dữ liệu (INT1313) — Có đáp án & giải thích',
+    durationMinutes: 15,
+    questions: [
+      {
+        id: 1,
+        question: 'Ràng buộc nào đảm bảo giá trị khóa ngoại phải tồn tại ở khóa chính bảng tham chiếu?',
+        options: ['Domain Constraint', 'Entity Integrity', 'Referential Integrity', 'Check Constraint'],
+        correctIndex: 2,
+        explanation: 'Toàn vẹn tham chiếu (Referential Integrity) kiểm soát quan hệ PK-FK giữa các bảng.',
+      },
+      {
+        id: 2,
+        question: 'Dạng chuẩn 2NF yêu cầu quan hệ đạt 1NF và không có:',
+        options: ['Phụ thuộc bắc cầu', 'Phụ thuộc hàm từng phần vào khóa chính', 'Thuộc tính đa trị', 'Khóa ứng viên'],
+        correctIndex: 1,
+        explanation: '2NF loại bỏ phụ thuộc hàm từng phần (một thuộc tính không khóa chỉ phụ thuộc vào một phần của khóa ghép).',
+      },
+      {
+        id: 3,
+        question: 'Mệnh đề SQL nào dùng để lọc kết quả SAU KHI đã gom nhóm bằng GROUP BY?',
+        options: ['WHERE', 'HAVING', 'ORDER BY', 'DISTINCT'],
+        correctIndex: 1,
+        explanation: 'WHERE lọc dòng trước khi gom nhóm; HAVING lọc nhóm sau GROUP BY.',
+      },
+      {
+        id: 4,
+        question: 'Tính chất "I" trong ACID của giao dịch (Transaction) nghĩa là gì?',
+        options: ['Integrity', 'Isolation (Cô lập)', 'Indexing', 'Immutability'],
+        correctIndex: 1,
+        explanation: 'ACID gồm Atomicity, Consistency, Isolation (Cô lập), Durability.',
+      },
+      {
+        id: 5,
+        question: 'Lệnh nào trong SQL thuộc nhóm DDL (Data Definition Language)?',
+        options: ['SELECT', 'INSERT', 'UPDATE', 'CREATE TABLE'],
+        correctIndex: 3,
+        explanation: 'CREATE, ALTER, DROP thuộc DDL; SELECT, INSERT, UPDATE, DELETE thuộc DML.',
+      },
+    ],
+  },
+  {
+    id: 'mock-mmt',
+    subjectCode: 'INT1336',
+    title: 'Đề thi thử Mạng máy tính (INT1336) — Có đáp án & giải thích',
+    durationMinutes: 15,
+    questions: [
+      {
+        id: 1,
+        question: 'Mô hình OSI gồm bao nhiêu tầng?',
+        options: ['4 tầng', '5 tầng', '7 tầng', '8 tầng'],
+        correctIndex: 2,
+        explanation: 'Mô hình OSI gồm 7 tầng: Physical, Data Link, Network, Transport, Session, Presentation, Application.',
+      },
+      {
+        id: 2,
+        question: 'Giao thức nào hoạt động ở tầng Transport và đảm bảo truyền tin cậy (bắt tay 3 bước)?',
+        options: ['UDP', 'TCP', 'IP', 'ICMP'],
+        correctIndex: 1,
+        explanation: 'TCP hướng kết nối, bắt tay 3 bước (SYN, SYN-ACK, ACK) và đảm bảo độ tin cậy.',
+      },
+      {
+        id: 3,
+        question: 'Cổng (port) mặc định của giao thức HTTPS là:',
+        options: ['21', '80', '443', '8080'],
+        correctIndex: 2,
+        explanation: 'HTTP dùng port 80; HTTPS dùng port 443; FTP dùng port 20/21.',
+      },
+      {
+        id: 4,
+        question: 'Thiết bị Router hoạt động chủ yếu ở tầng nào của mô hình OSI?',
+        options: ['Tầng 1 (Physical)', 'Tầng 2 (Data Link)', 'Tầng 3 (Network)', 'Tầng 7 (Application)'],
+        correctIndex: 2,
+        explanation: 'Router định tuyến gói tin dựa trên địa chỉ IP tại tầng Network (Tầng 3).',
+      },
+      {
+        id: 5,
+        question: 'Địa chỉ IPv4 có độ dài bao nhiêu bit?',
+        options: ['16 bit', '32 bit', '64 bit', '128 bit'],
+        correctIndex: 1,
+        explanation: 'IPv4 dài 32 bit (4 byte); IPv6 dài 128 bit.',
+      },
+    ],
+  },
+  {
+    id: 'mock-os',
+    subjectCode: 'INT1319',
+    title: 'Đề thi thử Hệ điều hành (INT1319) — Có đáp án & giải thích',
+    durationMinutes: 15,
+    questions: [
+      {
+        id: 1,
+        question: 'Thuật toán lập lịch CPU nào có nguy cơ gây ra hiện tượng "đói tài nguyên" (Starvation)?',
+        options: ['Round Robin', 'FCFS', 'Priority Scheduling (không lão hóa)', 'Không có thuật toán nào'],
+        correctIndex: 2,
+        explanation: 'Tiến trình ưu tiên thấp có thể bị chờ vô hạn nếu liên tục có tiến trình ưu tiên cao đến.',
+      },
+      {
+        id: 2,
+        question: 'Điều kiện nào KHÔNG nằm trong 4 điều kiện Coffman gây ra Deadlock?',
+        options: ['Mutual Exclusion', 'Hold and Wait', 'Circular Wait', 'Preemption (Được quyền thu hồi)'],
+        correctIndex: 3,
+        explanation: '4 điều kiện Coffman là: Mutual Exclusion, Hold and Wait, NO Preemption, Circular Wait.',
+      },
+      {
+        id: 3,
+        question: 'Trong quản lý bộ nhớ ảo, hiện tượng Thrashing xảy ra khi nào?',
+        options: ['CPU chạy 100% tính toán', 'Hệ thống liên tục đổi trang (page fault) quá nhiều', 'Ổ cứng hết dung lượng', 'Không có tiến trình nào sẵn sàng'],
+        correctIndex: 1,
+        explanation: 'Thrashing xảy ra khi thiếu khung trang, hệ điều hành tốn hầu hết thời gian để hoán trang (swapping).',
+      },
+      {
+        id: 4,
+        question: 'Các luồng (Thread) trong cùng một tiến trình (Process) dùng chung thành phần nào?',
+        options: ['Ngăn xếp (Stack)', 'Thanh ghi (Registers)', 'Vùng nhớ Heap và Code', 'Program Counter'],
+        correctIndex: 2,
+        explanation: 'Các thread trong cùng process chia sẻ Code, Data, Heap và file descriptors; mỗi thread có Stack & Registers riêng.',
+      },
+    ],
+  },
+];

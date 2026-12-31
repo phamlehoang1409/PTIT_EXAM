@@ -30,6 +30,7 @@ export function Navbar() {
   const navItems = [
     { href: '/', label: 'Trang chủ' },
     { href: '/exams', label: 'Kho đề thi' },
+    { href: '/practice', label: 'Thi thử' },
     { href: '/subjects', label: 'Môn học' },
     { href: '/sources', label: 'Nguồn đề' },
     { href: '/contribute', label: 'Đóng góp' },
