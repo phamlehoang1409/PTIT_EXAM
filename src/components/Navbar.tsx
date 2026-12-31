@@ -14,10 +14,12 @@ import {
   Upload,
   Bookmark,
   BookOpen,
+  Flame,
   UserCircle2,
 } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
 import { useAuth } from './AuthProvider';
+import { useGamification } from './GamificationProvider';
 import { APP_NAME } from '@/lib/constants';
 
 export function Navbar() {
@@ -25,7 +27,9 @@ export function Navbar() {
   const router = useRouter();
   const { theme, toggleTheme, mounted } = useTheme();
   const { user, logout, demoMode } = useAuth();
+  const { level, streak, isActiveToday, xp, progressPercent, rankTitle } = useGamification();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [streakOpen, setStreakOpen] = useState(false);
 
   const navItems = [
     { href: '/', label: 'Trang chủ' },
@@ -147,6 +151,90 @@ export function Navbar() {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
+          {/* Flame Streak & Level Pill */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setStreakOpen((p) => !p)}
+              title={`Chuỗi học ${streak} ngày • Level ${level} (${rankTitle})`}
+              className="flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-bold transition-colors"
+              style={{
+                backgroundColor: isActiveToday
+                  ? 'rgba(249, 115, 22, 0.14)'
+                  : 'var(--color-surface-muted)',
+                borderColor: isActiveToday
+                  ? 'rgba(249, 115, 22, 0.5)'
+                  : 'var(--color-border-strong)',
+                color: isActiveToday ? '#ea580c' : 'var(--color-text-muted)',
+              }}
+            >
+              <Flame
+                className={`h-4 w-4 ${isActiveToday ? 'animate-pulse text-orange-500' : ''}`}
+                fill={isActiveToday ? 'currentColor' : 'none'}
+              />
+              <span>{streak}</span>
+              <span
+                className="hidden rounded px-1.5 py-0.5 text-[10px] sm:inline"
+                style={{
+                  backgroundColor: 'var(--color-primary-soft)',
+                  color: 'var(--color-primary)',
+                }}
+              >
+                Lv.{level}
+              </span>
+            </button>
+
+            {streakOpen && (
+              <div
+                className="ptit-card absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl p-4 shadow-elevated"
+                onMouseLeave={() => setStreakOpen(false)}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-bold" style={{ color: isActiveToday ? '#ea580c' : 'var(--color-text)' }}>
+                    <Flame
+                      className={`h-5 w-5 ${isActiveToday ? 'text-orange-500' : ''}`}
+                      fill={isActiveToday ? 'currentColor' : 'none'}
+                    />
+                    Chuỗi {streak} ngày
+                  </div>
+                  <span
+                    className="rounded px-2 py-0.5 text-xs font-bold"
+                    style={{ backgroundColor: 'var(--color-primary)', color: '#FFFFFF' }}
+                  >
+                    Lv.{level}
+                  </span>
+                </div>
+                <div className="mt-1 text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
+                  Danh hiệu: {rankTitle}
+                </div>
+                <div
+                  className="mt-3 h-2 w-full overflow-hidden rounded-full"
+                  style={{ backgroundColor: 'var(--color-surface-muted)' }}
+                >
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{
+                      width: `${progressPercent}%`,
+                      background: 'linear-gradient(90deg, #f97316 0%, var(--color-primary) 100%)',
+                    }}
+                  />
+                </div>
+                <div className="mt-1 flex justify-between text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+                  <span>{xp} XP tổng</span>
+                  <span>{100 - progressPercent} XP lên cấp</span>
+                </div>
+                <div
+                  className="mt-3 border-t pt-2 text-[11px] leading-relaxed"
+                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}
+                >
+                  {isActiveToday
+                    ? 'Hôm nay bạn đã thắp sáng ngọn lửa học tập!'
+                    : 'Tải 1 tài liệu (+10 XP) hoặc thi thử / giải code để thắp lửa hôm nay.'}
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Light / Dark Mode Toggle */}
           <button
             type="button"

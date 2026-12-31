@@ -10,7 +10,7 @@ export interface CodingProblem {
   id: string;
   code: string;
   title: string;
-  difficulty: 'Dễ' | 'Trung bình' | 'Khó';
+  difficulty: 'Dễ' | 'Trung bình' | 'Khó' | 'Cao cấp';
   subjectCode: string;
   description: string;
   inputFormat: string;
@@ -983,6 +983,169 @@ export const EXTRA_CODING_PROBLEMS: CodingProblem[] = [
       javascript: getEmptyTemplate('javascript'),
     },
     hint: 'Duyệt từng ký tự c trong S, tăng biến đếm nếu c là một trong a, e, i, o, u.',
+  },
+  // --- TRUNG BÌNH ---
+  {
+    id: 'prob-binary-search',
+    code: 'DSA0301',
+    title: 'Tìm kiếm nhị phân (Binary Search)',
+    difficulty: 'Trung bình',
+    subjectCode: 'INT1306',
+    description: 'Cho mảng A gồm N số nguyên đã sắp xếp tăng dần và số X. Hãy tìm vị trí đầu tiên (đánh số từ 1) xuất hiện X trong mảng.',
+    inputFormat: 'Dòng 1: N và X. Dòng 2: N số nguyên tăng dần.',
+    outputFormat: 'In ra chỉ số (1-based) đầu tiên tìm thấy X, nếu không có in ra -1.',
+    testCases: [
+      { input: '5 7\n1 3 5 7 9', expected: '4' },
+      { input: '5 4\n1 3 5 7 9', expected: '-1' },
+      { input: '6 2\n1 2 2 2 5 9', expected: '2', isHidden: true },
+      { input: '4 10\n1 2 3 10', expected: '4', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Dùng lower_bound: khi a[mid] >= X thì lưu ans và thu hẹp r = mid - 1.',
+  },
+  {
+    id: 'prob-kadane',
+    code: 'DSA0303',
+    title: 'Dãy con liên tiếp có tổng lớn nhất (Kadane)',
+    difficulty: 'Trung bình',
+    subjectCode: 'INT1306',
+    description: 'Cho mảng A gồm N số nguyên (có thể âm). Tìm tổng lớn nhất của một dãy con liên tiếp khác rỗng.',
+    inputFormat: 'Dòng 1: N (1 ≤ N ≤ 10^5). Dòng 2: N số nguyên.',
+    outputFormat: 'In ra tổng lớn nhất tìm được.',
+    testCases: [
+      { input: '8\n-2 -3 4 -1 -2 1 5 -3', expected: '7' },
+      { input: '3\n-5 -2 -9', expected: '-2' },
+      { input: '5\n1 2 3 4 5', expected: '15', isHidden: true },
+      { input: '4\n-1 4 -2 3', expected: '5', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Thuật toán Kadane O(N): cur = max(a[i], cur + a[i]); best = max(best, cur).',
+  },
+  {
+    id: 'prob-valid-parens',
+    code: 'DSA0402',
+    title: 'Kiểm tra dấu ngoặc hợp lệ (Stack)',
+    difficulty: 'Trung bình',
+    subjectCode: 'INT1306',
+    description: 'Cho xâu S chỉ gồm các ký tự ngoặc (), [], {}. Kiểm tra xâu ngoặc có đóng mở đúng thứ tự hay không.',
+    inputFormat: 'Một dòng chứa xâu S.',
+    outputFormat: 'In ra YES nếu hợp lệ, ngược lại in ra NO.',
+    testCases: [
+      { input: '({[]})', expected: 'YES' },
+      { input: '([)]', expected: 'NO' },
+      { input: '((()))[]{}', expected: 'YES', isHidden: true },
+      { input: '(((', expected: 'NO', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Dùng Stack: gặp ngoặc mở thì push; gặp ngoặc đóng thì kiểm tra đỉnh stack có khớp không.',
+  },
+  // --- KHÓ ---
+  {
+    id: 'prob-lis',
+    code: 'DSA0401',
+    title: 'Độ dài dãy con tăng nghiêm ngặt dài nhất (LIS)',
+    difficulty: 'Khó',
+    subjectCode: 'INT1306',
+    description: 'Cho mảng A gồm N số nguyên. Hãy tìm độ dài dãy con (không cần liên tiếp) tăng nghiêm ngặt dài nhất.',
+    inputFormat: 'Dòng 1: N (1 ≤ N ≤ 10^5). Dòng 2: N số nguyên.',
+    outputFormat: 'In ra độ dài LIS.',
+    testCases: [
+      { input: '6\n1 2 5 4 6 2', expected: '4' },
+      { input: '5\n5 4 3 2 1', expected: '1' },
+      { input: '8\n10 9 2 5 3 7 101 18', expected: '4', isHidden: true },
+      { input: '5\n1 1 1 1 1', expected: '1', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Duy trì mảng tails và dùng tìm kiếm nhị phân (lower_bound) để đạt O(N log N).',
+  },
+  {
+    id: 'prob-stairs-dp',
+    code: 'DSA0403',
+    title: 'Số cách leo cầu thang (Quy hoạch động Modulo)',
+    difficulty: 'Khó',
+    subjectCode: 'INT1358',
+    description: 'Có N bậc thang. Mỗi bước bạn có thể đi lên 1, 2 hoặc 3 bậc. Tính số cách lên đúng bậc N, chia lấy dư cho 10^9 + 7.',
+    inputFormat: 'Một số nguyên dương N (1 ≤ N ≤ 10^5).',
+    outputFormat: 'In ra kết quả modulo 1000000007.',
+    testCases: [
+      { input: '3', expected: '4' },
+      { input: '4', expected: '7' },
+      { input: '10', expected: '274', isHidden: true },
+      { input: '30', expected: '53798080', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'dp[i] = (dp[i-1] + dp[i-2] + dp[i-3]) % 1000000007 với dp[0]=1, dp[1]=1, dp[2]=2.',
+  },
+  // --- CAO CẤP ---
+  {
+    id: 'prob-inversions',
+    code: 'CP0501',
+    title: 'Đếm số cặp nghịch thế (MergeSort)',
+    difficulty: 'Cao cấp',
+    subjectCode: 'INT1306',
+    description: 'Cho mảng A gồm N số nguyên. Đếm số cặp chỉ số (i, j) sao cho i < j và A[i] > A[j]. (Lưu ý kết quả có thể vượt 32-bit!)',
+    inputFormat: 'Dòng 1: N (1 ≤ N ≤ 10^5). Dòng 2: N số nguyên.',
+    outputFormat: 'In ra số cặp nghịch thế.',
+    testCases: [
+      { input: '5\n2 4 1 3 5', expected: '3' },
+      { input: '4\n4 3 2 1', expected: '6' },
+      { input: '5\n1 2 3 4 5', expected: '0', isHidden: true },
+      { input: '6\n5 4 3 2 1 0', expected: '15', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Dùng MergeSort: khi gộp a[i] > a[j] thì cộng thêm (mid - i + 1) vào tổng nghịch thế (kiểu long long).',
+  },
+  {
+    id: 'prob-dijkstra',
+    code: 'CP0502',
+    title: 'Đường đi ngắn nhất 1 → N (Dijkstra)',
+    difficulty: 'Cao cấp',
+    subjectCode: 'INT1359',
+    description: 'Cho đồ thị có hướng gồm N đỉnh, M cạnh có trọng số không âm (u, v, w). Tìm độ dài đường đi ngắn nhất từ đỉnh 1 đến đỉnh N.',
+    inputFormat: 'Dòng 1: N M. M dòng tiếp theo: u v w.',
+    outputFormat: 'In ra khoảng cách ngắn nhất từ 1 đến N, hoặc -1 nếu không thể đến được.',
+    testCases: [
+      { input: '4 5\n1 2 2\n1 3 5\n2 3 1\n2 4 6\n3 4 2', expected: '5' },
+      { input: '3 1\n1 2 4', expected: '-1' },
+      { input: '5 6\n1 2 1\n2 3 2\n3 5 4\n1 4 10\n4 5 1\n2 4 3', expected: '5', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Dùng Dijkstra với priority_queue (min-heap) lưu {dist, node} và độ phức tạp O((N + M) log N).',
   },
 ];
 

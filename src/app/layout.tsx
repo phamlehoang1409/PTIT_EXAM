@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { AuthProvider } from '@/components/AuthProvider';
+import { GamificationProvider } from '@/components/GamificationProvider';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { APP_NAME, INSTITUTE_NAME, THEME_STORAGE_KEY } from '@/lib/constants';
@@ -48,9 +49,11 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col overflow-x-hidden antialiased">
         <ThemeProvider>
           <AuthProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <GamificationProvider>
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </GamificationProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

@@ -16,12 +16,14 @@ import {
 } from 'lucide-react';
 import { PdfViewer } from '@/components/PdfViewer';
 import { useAuth } from '@/components/AuthProvider';
+import { useGamification } from '@/components/GamificationProvider';
 import { APPROVAL_STATUS_LABELS, STORAGE_PROVIDER_LABELS } from '@/lib/constants';
 import type { CommentWithUser, ExamWithDetails } from '@/types/database';
 
 export default function ExamDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const { awardXp } = useGamification();
 
   const [exam, setExam] = useState<ExamWithDetails | null>(null);
   const [comments, setComments] = useState<CommentWithUser[]>([]);
@@ -68,6 +70,7 @@ export default function ExamDetailPage() {
     if (res.ok) {
       const data = await res.json();
       setExam({ ...exam, download_count: data.download_count });
+      awardXp(10, 'Tải tài liệu học tập', 'download');
       const url = data.download_url as string;
       const target = url.includes('?') ? `${url}&download=1` : `${url}?download=1`;
       window.open(target, '_blank', 'noopener,noreferrer');

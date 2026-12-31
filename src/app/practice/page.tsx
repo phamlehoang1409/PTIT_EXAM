@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
   Code2,
   FileCheck2,
+  Flame,
   Lightbulb,
   Play,
   RotateCcw,
@@ -18,8 +19,10 @@ import {
   generateRandomQuiz,
   getEmptyTemplate,
   type BankQuestion,
+  type CodingProblem,
   type JudgeLanguage,
 } from '@/lib/practice-data';
+import { useGamification } from '@/components/GamificationProvider';
 
 interface TestResult {
   index: number;
@@ -39,10 +42,27 @@ const VERDICT_META = {
   TLE: { label: 'TLE — Time Limit Exceeded (Quá thời gian)', cls: 'badge-pending' },
 } as const;
 
+const DIFFICULTY_OPTIONS: Array<'ALL' | CodingProblem['difficulty']> = [
+  'ALL',
+  'Dễ',
+  'Trung bình',
+  'Khó',
+  'Cao cấp',
+];
+
+const DIFFICULTY_XP: Record<CodingProblem['difficulty'], number> = {
+  Dễ: 50,
+  'Trung bình': 75,
+  Khó: 100,
+  'Cao cấp': 150,
+};
+
 export default function PracticePage() {
+  const { awardXp } = useGamification();
   const [mode, setMode] = useState<'quiz' | 'judge'>('judge');
 
   // --- CODE JUDGE STATE (RANDOM PROBLEM + EMPTY SKELETON) ---
+  const [difficultyFilter, setDifficultyFilter] = useState<'ALL' | CodingProblem['difficulty']>('ALL');
   const [selectedProbId, setSelectedProbId] = useState(ALL_CODING_PROBLEMS[0].id);
   const [language, setLanguage] = useState<JudgeLanguage>('cpp');
   const [code, setCode] = useState(getEmptyTemplate('cpp'));
@@ -56,6 +76,11 @@ export default function PracticePage() {
     results: TestResult[];
   } | null>(null);
 
+  const filteredProblems =
+    difficultyFilter === 'ALL'
+      ? ALL_CODING_PROBLEMS
+      : ALL_CODING_PROBLEMS.filter((p) => p.difficulty === difficultyFilter);
+
   const problem = ALL_CODING_PROBLEMS.find((p) => p.id === selectedProbId) ?? ALL_CODING_PROBLEMS[0];
 
   // Pick a random problem on first load so students never get the same fixed problem
@@ -64,11 +89,27 @@ export default function PracticePage() {
     setSelectedProbId(ALL_CODING_PROBLEMS[idx].id);
   }, []);
 
-  const handleRandomProblem = () => {
-    const others = ALL_CODING_PROBLEMS.filter((p) => p.id !== selectedProbId);
-    const pool = others.length > 0 ? others : ALL_CODING_PROBLEMS;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
+  const pickRandomFromPool = (pool: CodingProblem[], excludeId?: string) => {
+    if (pool.length === 0) return;
+    const others = excludeId ? pool.filter((p) => p.id !== excludeId) : pool;
+    const candidates = others.length > 0 ? others : pool;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
     setSelectedProbId(pick.id);
+  };
+
+  const handleRandomProblem = () => {
+    pickRandomFromPool(filteredProblems, selectedProbId);
+  };
+
+  const handleSelectDifficulty = (diff: 'ALL' | CodingProblem['difficulty']) => {
+    setDifficultyFilter(diff);
+    const pool =
+      diff === 'ALL'
+        ? ALL_CODING_PROBLEMS
+        : ALL_CODING_PROBLEMS.filter((p) => p.difficulty === diff);
+    if (pool.length > 0 && !pool.some((p) => p.id === selectedProbId)) {
+      pickRandomFromPool(pool);
+    }
   };
 
   useEffect(() => {
@@ -94,6 +135,10 @@ export default function PracticePage() {
         return;
       }
       setJudgeOutput(json);
+      if (json.verdict === 'AC') {
+        const reward = DIFFICULTY_XP[problem.difficulty] ?? 50;
+        awardXp(reward, `Giải AC bài ${problem.code} (${problem.difficulty})`, 'ac');
+      }
     } catch {
       setJudgeError('Không thể kết nối máy chấm.');
     } finally {
@@ -110,6 +155,7 @@ export default function PracticePage() {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(600);
+  const quizAwardedRef = useRef(false);
 
   const facultyOptions = Array.from(new Set(BANK_SUBJECTS.map((s) => s.facultyCode)));
   const visibleBankSubjects =
@@ -135,6 +181,7 @@ export default function PracticePage() {
     setGeneratedQuestions(quiz);
     setAnswers({});
     setSubmittedQuiz(false);
+    quizAwardedRef.current = false;
     setSecondsLeft(Math.max(5, quiz.length * 2) * 60);
     setQuizStarted(true);
   };
@@ -170,6 +217,18 @@ export default function PracticePage() {
     generatedQuestions.length > 0
       ? ((correctCount / generatedQuestions.length) * 10).toFixed(2)
       : '0.00';
+
+  useEffect(() => {
+    if (!submittedQuiz || !quizStarted || generatedQuestions.length === 0) return;
+    if (quizAwardedRef.current) return;
+    quizAwardedRef.current = true;
+    const xpEarned = 30 + correctCount * 5;
+    awardXp(
+      xpEarned,
+      `Hoàn thành đề thi thử (${correctCount}/${generatedQuestions.length} câu đúng)`,
+      'quiz'
+    );
+  }, [submittedQuiz, quizStarted, generatedQuestions.length, correctCount, awardXp]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -217,27 +276,54 @@ export default function PracticePage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Problem List + Statement */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="ptit-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-primary)' }}>
-                  Chế độ bốc đề ngẫu nhiên
+            <div className="ptit-card space-y-3 rounded-2xl p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-primary)' }}>
+                    Chế độ bốc đề ngẫu nhiên
+                  </div>
+                  <div className="mt-0.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                    Ngân hàng <strong>{ALL_CODING_PROBLEMS.length}</strong> bài Code PTIT (<strong>{filteredProblems.length}</strong> bài phù hợp) — chỉ để khung trống.
+                  </div>
                 </div>
-                <div className="mt-0.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                  Ngân hàng gồm <strong>{ALL_CODING_PROBLEMS.length}</strong> bài tập Code PTIT — hệ thống tự chọn ngẫu nhiên mỗi lượt.
-                </div>
+                <button
+                  type="button"
+                  onClick={handleRandomProblem}
+                  className="ptit-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+                >
+                  <Shuffle className="h-3.5 w-3.5" />
+                  Đổi đề ngẫu nhiên
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleRandomProblem}
-                className="ptit-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
-              >
-                <Shuffle className="h-3.5 w-3.5" />
-                Đổi đề ngẫu nhiên
-              </button>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {DIFFICULTY_OPTIONS.map((diff) => {
+                  const active = difficultyFilter === diff;
+                  const count =
+                    diff === 'ALL'
+                      ? ALL_CODING_PROBLEMS.length
+                      : ALL_CODING_PROBLEMS.filter((p) => p.difficulty === diff).length;
+                  return (
+                    <button
+                      key={diff}
+                      type="button"
+                      onClick={() => handleSelectDifficulty(diff)}
+                      className="rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors"
+                      style={{
+                        backgroundColor: active ? 'var(--color-primary)' : 'var(--color-surface)',
+                        borderColor: active ? 'var(--color-primary)' : 'var(--color-border-strong)',
+                        color: active ? '#FFFFFF' : 'var(--color-text-secondary)',
+                      }}
+                    >
+                      {diff === 'ALL' ? `Tất cả (${count})` : `${diff} (${count})`}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="ptit-card rounded-2xl p-5">
-              <div className="mb-2 flex items-center gap-2">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
                 <span
                   className="rounded px-2 py-0.5 text-xs font-bold"
                   style={{ backgroundColor: 'var(--color-primary)', color: '#FFFFFF' }}
@@ -246,6 +332,16 @@ export default function PracticePage() {
                 </span>
                 <span className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>
                   {problem.subjectCode} • {problem.difficulty}
+                </span>
+                <span
+                  className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold"
+                  style={{
+                    backgroundColor: 'var(--color-primary-soft)',
+                    color: 'var(--color-primary)',
+                    border: '1px solid var(--color-primary-border)',
+                  }}
+                >
+                  <Flame className="h-3 w-3" />+{DIFFICULTY_XP[problem.difficulty]} XP khi AC
                 </span>
               </div>
               <h2 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>

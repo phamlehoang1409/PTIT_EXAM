@@ -7,6 +7,7 @@ import { ExamCard } from '@/components/ExamCard';
 import { PdfViewer } from '@/components/PdfViewer';
 import { SearchSuggest } from '@/components/SearchSuggest';
 import { useAuth } from '@/components/AuthProvider';
+import { useGamification } from '@/components/GamificationProvider';
 import { ACADEMIC_YEARS, EXAM_TYPES, SEMESTERS } from '@/lib/constants';
 import type { ExamWithDetails, Faculty, SubjectWithFaculty } from '@/types/database';
 
@@ -14,6 +15,7 @@ function ExamsBrowserContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
+  const { awardXp } = useGamification();
 
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [subjects, setSubjects] = useState<SubjectWithFaculty[]>([]);
@@ -126,6 +128,7 @@ function ExamsBrowserContent() {
           item.id === exam.id ? { ...item, download_count: data.download_count } : item
         )
       );
+      awardXp(10, 'Tải đề thi ôn tập', 'download');
       const url = data.download_url as string;
       const target = url.includes('?') ? `${url}&download=1` : `${url}?download=1`;
       window.open(target, '_blank', 'noopener,noreferrer');
