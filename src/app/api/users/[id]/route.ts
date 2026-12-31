@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { updateUserAdmin } from '@/lib/repository';
 import { updateUserAdminSchema } from '@/lib/validation';
+import { verifySameOrigin } from '@/lib/rate-limit';
 
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 

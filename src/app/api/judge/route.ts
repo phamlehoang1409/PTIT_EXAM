@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { CODING_PROBLEMS, type JudgeLanguage } from '@/lib/practice-data';
+import { checkRateLimit, verifySameOrigin } from '@/lib/rate-limit';
 
 const judgeSchema = z.object({
-  problemId: z.string().min(1),
+  problemId: z.string().min(1).max(40),
   language: z.enum(['cpp', 'python', 'java', 'javascript']),
-  code: z.string().min(5, 'Mã nguồn quá ngắn.').max(20000, 'Mã nguồn tối đa 20.000 ký tự.'),
+  code: z.string().min(5, 'Mã nguồn quá ngắn.').max(15000, 'Mã nguồn tối đa 15.000 ký tự.'),
 });
 
 const WANDBOX_COMPILER_MAP: Record<JudgeLanguage, string> = {
@@ -35,6 +36,11 @@ export interface TestCaseResult {
 }
 
 export async function POST(req: NextRequest) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+  const rateErr = checkRateLimit(req, 'code-judge', 12, 60_000);
+  if (rateErr) return rateErr;
+
   try {
     const body = await req.json();
     const parsed = judgeSchema.safeParse(body);

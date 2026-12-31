@@ -2,8 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resendOtpSchema } from '@/lib/validation';
 import { getSiteUrl, isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { checkRateLimit, verifySameOrigin } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+  const rateErr = checkRateLimit(req, 'auth-resend', 3, 5 * 60_000);
+  if (rateErr) return rateErr;
+
   try {
     const body = await req.json();
     const parsed = resendOtpSchema.safeParse(body);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 const ALLOWED_RAW_PREFIXES = [
   'https://raw.githubusercontent.com/khoivux/DocsPTIT/',
@@ -7,6 +8,9 @@ const ALLOWED_RAW_PREFIXES = [
 ] as const;
 
 export async function GET(req: NextRequest) {
+  const rateErr = checkRateLimit(req, 'pdf-proxy', 60, 60_000);
+  if (rateErr) return rateErr;
+
   const { searchParams } = new URL(req.url);
   const targetUrl = searchParams.get('url') || '';
   const asDownload = searchParams.get('download') === '1';

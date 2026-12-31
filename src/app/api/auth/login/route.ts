@@ -5,8 +5,14 @@ import { signSessionToken, verifyPassword } from '@/lib/security';
 import { attachSessionCookie } from '@/lib/auth';
 import { getDemoDb } from '@/lib/demo-store';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { checkRateLimit, verifySameOrigin } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+  const rateErr = checkRateLimit(req, 'auth-login', 8, 60_000);
+  if (rateErr) return rateErr;
+
   try {
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);

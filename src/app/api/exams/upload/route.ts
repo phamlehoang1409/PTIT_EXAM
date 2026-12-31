@@ -4,8 +4,14 @@ import { getStorageBucket, isDemoModeEnabled, isSupabaseConfigured } from '@/lib
 import { sanitizeFileName, validateUploadFile } from '@/lib/security';
 import { getDemoDb, newUuid } from '@/lib/demo-store';
 import { getSupabaseDataClient } from '@/lib/supabase/server';
+import { checkRateLimit, verifySameOrigin } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+  const rateErr = checkRateLimit(req, 'exam-upload', 10, 5 * 60_000);
+  if (rateErr) return rateErr;
+
   const auth = await requireAuth();
   if (auth.error) return auth.error;
 
