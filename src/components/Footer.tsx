@@ -80,11 +80,10 @@ export function Footer() {
         </div>
 
         <div
-          className="mt-8 flex flex-col items-center justify-between gap-2 border-t pt-6 text-xs sm:flex-row"
+          className="mt-8 flex flex-col items-center justify-center border-t pt-6 text-xs"
           style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}
         >
           <span>© 2026 {APP_NAME} — Học viện Công nghệ Bưu chính Viễn thông.</span>
-          <span>Phát triển với Next.js, TypeScript, Supabase &amp; Tailwind CSS.</span>
         </div>
       </div>
     </footer>

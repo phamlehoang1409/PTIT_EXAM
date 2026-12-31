@@ -217,48 +217,23 @@ export default function PracticePage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Problem List + Statement */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="ptit-card rounded-2xl p-4">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
-                  Ngân hàng bài IT ({ALL_CODING_PROBLEMS.length} bài)
+            <div className="ptit-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-primary)' }}>
+                  Chế độ bốc đề ngẫu nhiên
                 </div>
-                <button
-                  type="button"
-                  onClick={handleRandomProblem}
-                  className="ptit-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
-                >
-                  <Shuffle className="h-3.5 w-3.5" />
-                  Đổi đề ngẫu nhiên
-                </button>
+                <div className="mt-0.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                  Ngân hàng gồm <strong>{ALL_CODING_PROBLEMS.length}</strong> bài tập Code PTIT — hệ thống tự chọn ngẫu nhiên mỗi lượt.
+                </div>
               </div>
-              <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-1">
-                {ALL_CODING_PROBLEMS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setSelectedProbId(p.id)}
-                    className="flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm transition-colors"
-                    style={{
-                      backgroundColor:
-                        p.id === problem.id ? 'var(--color-primary-soft)' : 'var(--color-surface)',
-                      borderColor:
-                        p.id === problem.id ? 'var(--color-primary)' : 'var(--color-border)',
-                    }}
-                  >
-                    <span className="min-w-0">
-                      <span className="mr-2 font-bold" style={{ color: 'var(--color-primary)' }}>
-                        {p.code}
-                      </span>
-                      <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
-                        {p.title}
-                      </span>
-                    </span>
-                    <span className="ml-2 shrink-0 text-[11px] font-bold" style={{ color: 'var(--color-text-muted)' }}>
-                      {p.difficulty}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={handleRandomProblem}
+                className="ptit-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+              >
+                <Shuffle className="h-3.5 w-3.5" />
+                Đổi đề ngẫu nhiên
+              </button>
             </div>
 
             <div className="ptit-card rounded-2xl p-5">
