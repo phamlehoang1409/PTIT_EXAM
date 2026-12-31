@@ -100,8 +100,17 @@ export function PdfViewer({
   heightClass = 'h-[65vh] min-h-[420px] sm:h-[620px]',
 }: PdfViewerProps) {
   const [activeTab, setActiveTab] = useState<'exam' | 'answer'>('exam');
+  const [useWebViewer, setUseWebViewer] = useState(false);
   const currentRaw = activeTab === 'answer' && answerFileUrl ? answerFileUrl : fileUrl;
   const preview = getPreviewUrl(currentRaw);
+
+  const isGitHubRawPdf =
+    currentRaw.toLowerCase().endsWith('.pdf') &&
+    ALLOWED_PROXY_PREFIXES.some((prefix) => currentRaw.startsWith(prefix));
+  const iframeSrc =
+    preview.kind === 'pdf' && useWebViewer && isGitHubRawPdf
+      ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(currentRaw)}`
+      : preview.url;
 
   const content = (
     <div
@@ -160,8 +169,20 @@ export function PdfViewer({
             </div>
           )}
 
+          {isGitHubRawPdf && (
+            <button
+              type="button"
+              onClick={() => setUseWebViewer((prev) => !prev)}
+              className="ptit-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs"
+              title="Dùng khi trình duyệt hoặc IDM tự động tải file PDF về máy"
+            >
+              <Globe className="h-3.5 w-3.5" />
+              {useWebViewer ? 'Trình đọc gốc' : 'Chống tự tải'}
+            </button>
+          )}
+
           <a
-            href={currentRaw}
+            href={preview.kind === 'pdf' ? iframeSrc : currentRaw}
             target="_blank"
             rel="noopener noreferrer"
             className="ptit-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs"
@@ -277,8 +298,8 @@ export function PdfViewer({
           </div>
         ) : (
           <iframe
-            key={preview.url}
-            src={preview.url}
+            key={iframeSrc}
+            src={iframeSrc}
             title={`Xem trước: ${title}`}
             className="h-full w-full border-0"
           />

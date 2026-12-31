@@ -42,7 +42,9 @@ export async function GET(req: NextRequest) {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `${asDownload ? 'attachment' : 'inline'}; filename="ptit-exam.pdf"; filename*=UTF-8''${encodedName}`,
+        'Content-Disposition': asDownload
+          ? `attachment; filename="ptit-exam.pdf"; filename*=UTF-8''${encodedName}`
+          : 'inline',
         'Cache-Control': 'public, max-age=86400, s-maxage=86400',
         'X-Content-Type-Options': 'nosniff',
       },
