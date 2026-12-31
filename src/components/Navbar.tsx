@@ -235,6 +235,13 @@ export function Navbar() {
                     ? 'Hôm nay bạn đã thắp sáng ngọn lửa học tập!'
                     : 'Tải 1 tài liệu (+10 XP) hoặc thi thử / giải code để thắp lửa hôm nay.'}
                 </div>
+                <Link
+                  href="/shop"
+                  onClick={() => setStreakOpen(false)}
+                  className="ptit-btn-primary mt-3 block w-full py-1.5 text-center text-xs"
+                >
+                  Cửa hàng Xu &amp; Đua top
+                </Link>
               </div>
             )}
           </div>

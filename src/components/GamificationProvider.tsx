@@ -5,9 +5,52 @@ import { Flame, Sparkles, Trophy } from 'lucide-react';
 
 const STORAGE_KEY = 'ptit-exam-hub-gamification-v1';
 
+export interface ShopItem {
+  id: 'streak_freeze' | 'double_xp' | 'badge_pro' | 'badge_vip';
+  name: string;
+  description: string;
+  price: number;
+  category: 'utility' | 'badge';
+}
+
+export const SHOP_ITEMS: ShopItem[] = [
+  {
+    id: 'streak_freeze',
+    name: 'Bùa Giữ Chuỗi (Streak Freeze)',
+    description: 'Tự động bảo vệ ngọn lửa học tập nếu bạn lỡ quên học 1 ngày.',
+    price: 80,
+    category: 'utility',
+  },
+  {
+    id: 'double_xp',
+    name: 'Nhân đôi XP (2 giờ)',
+    description: 'Tăng x2 toàn bộ XP nhận được khi tải tài liệu, thi thử & giải code AC.',
+    price: 120,
+    category: 'utility',
+  },
+  {
+    id: 'badge_pro',
+    name: 'Huy hiệu Học bá Đỏ',
+    description: 'Huy hiệu danh dự nổi bật gắn cạnh tên bạn trên Bảng đua top học tập.',
+    price: 200,
+    category: 'badge',
+  },
+  {
+    id: 'badge_vip',
+    name: 'Vương miện Thủ khoa',
+    description: 'Biểu tượng vương miện hiếm dành cho sinh viên PTIT kiên trì nhất.',
+    price: 350,
+    category: 'badge',
+  },
+];
+
 export interface GamificationState {
   xp: number;
+  coins: number;
   streak: number;
+  streakFreezes: number;
+  doubleXpUntil: string | null;
+  unlockedBadges: string[];
   lastStudyDate: string | null;
   totalDownloads: number;
   totalQuizzes: number;
@@ -28,12 +71,18 @@ interface GamificationContextValue extends GamificationState {
   progressPercent: number;
   rankTitle: string;
   isActiveToday: boolean;
+  isDoubleXpActive: boolean;
   awardXp: (amount: number, reason: string, stat?: 'download' | 'quiz' | 'ac') => void;
+  buyItem: (itemId: ShopItem['id']) => { ok: boolean; message: string };
 }
 
 const DEFAULT_STATE: GamificationState = {
   xp: 0,
+  coins: 50,
   streak: 0,
+  streakFreezes: 0,
+  doubleXpUntil: null,
+  unlockedBadges: [],
   lastStudyDate: null,
   totalDownloads: 0,
   totalQuizzes: 0,
@@ -84,7 +133,11 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
           parsed.lastStudyDate === today || parsed.lastStudyDate === yesterday;
         setState({
           xp: Number(parsed.xp || 0),
+          coins: typeof parsed.coins === 'number' ? parsed.coins : 50,
           streak: stillAlive ? Number(parsed.streak || 0) : 0,
+          streakFreezes: Number(parsed.streakFreezes || 0),
+          doubleXpUntil: parsed.doubleXpUntil || null,
+          unlockedBadges: Array.isArray(parsed.unlockedBadges) ? parsed.unlockedBadges : [],
           lastStudyDate: parsed.lastStudyDate || null,
           totalDownloads: Number(parsed.totalDownloads || 0),
           totalQuizzes: Number(parsed.totalQuizzes || 0),
@@ -113,20 +166,38 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
       const yesterday = getYesterdayKey();
 
       setState((prev) => {
+        const doubleActive =
+          Boolean(prev.doubleXpUntil && new Date(prev.doubleXpUntil).getTime() > Date.now());
+        const effectiveXp = doubleActive ? amount * 2 : amount;
+        const coinsEarned = Math.max(5, Math.round(effectiveXp / 2));
+
         const prevLevel = getLevelFromXp(prev.xp);
-        const newXp = prev.xp + amount;
+        const newXp = prev.xp + effectiveXp;
         const newLevel = getLevelFromXp(newXp);
 
         let newStreak = prev.streak;
         let streakLit = false;
+        let usedFreeze = false;
+        let newFreezes = prev.streakFreezes;
         if (prev.lastStudyDate !== today) {
-          newStreak = prev.lastStudyDate === yesterday ? prev.streak + 1 : 1;
+          if (prev.lastStudyDate === yesterday) {
+            newStreak = prev.streak + 1;
+          } else if (prev.streak > 0 && prev.streakFreezes > 0) {
+            newStreak = prev.streak + 1;
+            newFreezes = prev.streakFreezes - 1;
+            usedFreeze = true;
+          } else {
+            newStreak = 1;
+          }
           streakLit = true;
         }
 
         const next: GamificationState = {
+          ...prev,
           xp: newXp,
+          coins: prev.coins + coinsEarned,
           streak: newStreak,
+          streakFreezes: newFreezes,
           lastStudyDate: today,
           totalDownloads: prev.totalDownloads + (stat === 'download' ? 1 : 0),
           totalQuizzes: prev.totalQuizzes + (stat === 'quiz' ? 1 : 0),
@@ -139,16 +210,21 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
           // ignore storage quota errors
         }
 
+        const boostTag = doubleActive ? ' (x2 XP!)' : '';
         if (newLevel > prevLevel) {
           pushToast(
             `Lên cấp! Level ${newLevel} — ${getRankTitle(newLevel)}`,
-            `+${amount} XP (${reason})`,
+            `+${effectiveXp} XP${boostTag} • +${coinsEarned} xu`,
             true
           );
         } else {
           pushToast(
-            `+${amount} XP • ${reason}`,
-            streakLit ? `Ngọn lửa đã sáng: Chuỗi ${newStreak} ngày!` : `Tổng XP: ${newXp}`,
+            `+${effectiveXp} XP${boostTag} • +${coinsEarned} xu`,
+            usedFreeze
+              ? `Đã dùng 1 Bùa giữ chuỗi! Chuỗi ${newStreak} ngày`
+              : streakLit
+              ? `Ngọn lửa đã sáng: Chuỗi ${newStreak} ngày!`
+              : reason,
             false
           );
         }
@@ -159,8 +235,55 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
     [pushToast]
   );
 
+  const buyItem = useCallback(
+    (itemId: ShopItem['id']): { ok: boolean; message: string } => {
+      const item = SHOP_ITEMS.find((i) => i.id === itemId);
+      if (!item) return { ok: false, message: 'Vật phẩm không tồn tại.' };
+
+      if (state.coins < item.price) {
+        const msg = `Chưa đủ xu! Cần ${item.price} xu (bạn đang có ${state.coins} xu).`;
+        pushToast(msg, 'Hãy tải tài liệu, thi thử hoặc giải code để tích thêm xu.', false);
+        return { ok: false, message: msg };
+      }
+
+      if (item.category === 'badge' && state.unlockedBadges.includes(item.id)) {
+        return { ok: false, message: 'Bạn đã sở hữu huy hiệu này rồi.' };
+      }
+
+      const next: GamificationState = {
+        ...state,
+        coins: state.coins - item.price,
+        streakFreezes:
+          item.id === 'streak_freeze' ? state.streakFreezes + 1 : state.streakFreezes,
+        doubleXpUntil:
+          item.id === 'double_xp'
+            ? new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString()
+            : state.doubleXpUntil,
+        unlockedBadges:
+          item.category === 'badge'
+            ? [...state.unlockedBadges, item.id]
+            : state.unlockedBadges,
+      };
+
+      setState(next);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+
+      const msg = `Đã mua ${item.name}!`;
+      pushToast(msg, `Còn lại ${next.coins} xu PTIT.`, item.category === 'badge');
+      return { ok: true, message: msg };
+    },
+    [state, pushToast]
+  );
+
   const today = hydrated ? getDateKey() : '';
   const isActiveToday = Boolean(today && state.lastStudyDate === today);
+  const isDoubleXpActive = Boolean(
+    hydrated && state.doubleXpUntil && new Date(state.doubleXpUntil).getTime() > Date.now()
+  );
   const level = getLevelFromXp(state.xp);
   const currentLevelXp = state.xp % 100;
   const nextLevelXp = 100;
@@ -177,7 +300,9 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
         progressPercent,
         rankTitle,
         isActiveToday,
+        isDoubleXpActive,
         awardXp,
+        buyItem,
       }}
     >
       {children}
