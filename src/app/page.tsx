@@ -20,18 +20,59 @@ import { APP_NAME, INSTITUTE_NAME } from '@/lib/constants';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [faculties, subjects, examsRes] = await Promise.all([
-    listFaculties(),
-    listSubjects(),
-    listExams({ sort: 'popular', limit: 6, page: 1 }),
-  ]);
+  let faculties: Awaited<ReturnType<typeof listFaculties>> = [];
+  let subjects: Awaited<ReturnType<typeof listSubjects>> = [];
+  let examsRes: Awaited<ReturnType<typeof listExams>> = {
+    data: [],
+    total: 0,
+    page: 1,
+    limit: 6,
+    totalPages: 1,
+  };
+  let allApprovedRes: Awaited<ReturnType<typeof listExams>> = {
+    data: [],
+    total: 0,
+    page: 1,
+    limit: 100,
+    totalPages: 1,
+  };
+  let dataLoadError: string | null = null;
+
+  try {
+    [faculties, subjects, examsRes, allApprovedRes] = await Promise.all([
+      listFaculties(),
+      listSubjects(),
+      listExams({ sort: 'popular', limit: 6, page: 1 }),
+      listExams({ limit: 100, page: 1 }),
+    ]);
+  } catch (err) {
+    console.error('[HomePage] Failed to load data from Supabase:', err);
+    const message =
+      err instanceof Error
+        ? err.message
+        : (err as { message?: string })?.message || 'Không thể kết nối cơ sở dữ liệu.';
+    dataLoadError = message;
+  }
 
   const totalDownloads = examsRes.data.reduce((sum, e) => sum + e.download_count, 0);
-  const allApprovedRes = await listExams({ limit: 100, page: 1 });
   const totalDownloadsAll = allApprovedRes.data.reduce((sum, e) => sum + e.download_count, 0);
 
   return (
     <div>
+      {dataLoadError && (
+        <div
+          className="border-b px-4 py-3 text-center text-sm font-semibold"
+          style={{
+            backgroundColor: 'var(--color-danger-bg)',
+            borderColor: 'var(--color-danger-border)',
+            color: 'var(--color-danger-text)',
+          }}
+        >
+          Chưa đọc được dữ liệu từ Supabase: <span>{dataLoadError}</span>. Nếu bạn thấy lỗi{' '}
+          <code>permission denied</code>, hãy chạy file <code>supabase/fix_grants.sql</code> trong
+          Supabase SQL Editor.
+        </div>
+      )}
       {/* Hero Section */}
       <section
         className="border-b py-14 sm:py-20"
