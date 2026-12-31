@@ -17,11 +17,22 @@ export async function getCurrentUser(): Promise<User | null> {
       } = await supabase.auth.getUser();
       if (authError || !authUser) return null;
 
-      const { data: profile, error: profileError } = await supabase
+      let { data: profile, error: profileError } = await supabase
         .from('users')
-        .select('id, full_name, student_id, email, role, faculty_id, status, created_at')
+        .select('id, full_name, student_id, email, role, faculty_id, status, created_at, avatar_url')
         .eq('id', authUser.id)
         .single();
+
+      // Fallback cleanly if avatar_url column hasn't been migrated yet
+      if (profileError && profileError.message?.toLowerCase().includes('avatar_url')) {
+        const retry = await supabase
+          .from('users')
+          .select('id, full_name, student_id, email, role, faculty_id, status, created_at')
+          .eq('id', authUser.id)
+          .single();
+        profile = retry.data ? { ...retry.data, avatar_url: null } : null;
+        profileError = retry.error;
+      }
 
       if (profileError || !profile || profile.status === 'locked') {
         return null;

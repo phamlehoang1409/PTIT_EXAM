@@ -20,6 +20,7 @@ export interface User {
   faculty_id: string | null;
   status: UserStatus;
   created_at: string;
+  avatar_url?: string | null;
 }
 
 export interface UserWithFaculty extends User {

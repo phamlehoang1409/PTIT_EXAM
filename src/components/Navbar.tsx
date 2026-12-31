@@ -188,16 +188,28 @@ export function Navbar() {
           <div className="hidden items-center gap-2 md:flex">
             {user ? (
               <div className="flex items-center gap-2 pl-1">
-                <div
-                  className="flex items-center gap-2 rounded-full border px-3 py-1 text-sm"
+                <Link
+                  href="/profile"
+                  title="Cập nhật hồ sơ & ảnh đại diện"
+                  className="flex items-center gap-2 rounded-full border px-2.5 py-1 text-sm transition-colors hover:border-[var(--color-primary)]"
                   style={{
                     borderColor: 'var(--color-border)',
                     backgroundColor: 'var(--color-surface)',
                     color: 'var(--color-text)',
                   }}
                 >
-                  <UserCircle2 className="h-4 w-4" style={{ color: 'var(--color-primary)' }} />
-                  <span className="max-w-[140px] truncate font-bold">{user.full_name}</span>
+                  {user.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.avatar_url}
+                      alt={user.full_name}
+                      className="h-6 w-6 rounded-full border object-cover"
+                      style={{ borderColor: 'var(--color-primary)' }}
+                    />
+                  ) : (
+                    <UserCircle2 className="h-5 w-5" style={{ color: 'var(--color-primary)' }} />
+                  )}
+                  <span className="max-w-[130px] truncate font-bold">{user.full_name}</span>
                   <span
                     className="rounded px-1.5 py-0.5 text-[11px] font-bold uppercase"
                     style={{
@@ -210,7 +222,7 @@ export function Navbar() {
                   >
                     {user.role === 'admin' ? 'Admin' : 'SV'}
                   </span>
-                </div>
+                </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -306,15 +318,32 @@ export function Navbar() {
               style={{ borderColor: 'var(--color-border)' }}
             >
               {user ? (
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="font-bold" style={{ color: 'var(--color-text)' }}>
-                      {user.full_name}
+                <div className="flex items-center justify-between gap-2">
+                  <Link
+                    href="/profile"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-w-0 items-center gap-2.5"
+                  >
+                    {user.avatar_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.avatar_url}
+                        alt={user.full_name}
+                        className="h-9 w-9 shrink-0 rounded-full border object-cover"
+                        style={{ borderColor: 'var(--color-primary)' }}
+                      />
+                    ) : (
+                      <UserCircle2 className="h-8 w-8 shrink-0" style={{ color: 'var(--color-primary)' }} />
+                    )}
+                    <div className="min-w-0">
+                      <div className="truncate font-bold" style={{ color: 'var(--color-text)' }}>
+                        {user.full_name}
+                      </div>
+                      <div className="truncate text-xs" style={{ color: 'var(--color-primary)' }}>
+                        Cập nhật hồ sơ &amp; avatar
+                      </div>
                     </div>
-                    <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                      {user.email}
-                    </div>
-                  </div>
+                  </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
