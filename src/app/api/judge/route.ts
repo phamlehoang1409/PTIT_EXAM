@@ -8,11 +8,11 @@ const judgeSchema = z.object({
   code: z.string().min(5, 'Mã nguồn quá ngắn.').max(20000, 'Mã nguồn tối đa 20.000 ký tự.'),
 });
 
-const PISTON_LANG_MAP: Record<JudgeLanguage, { language: string; version: string }> = {
-  cpp: { language: 'c++', version: '10.2.0' },
-  python: { language: 'python', version: '3.10.0' },
-  java: { language: 'java', version: '15.0.2' },
-  javascript: { language: 'javascript', version: '18.15.0' },
+const WANDBOX_COMPILER_MAP: Record<JudgeLanguage, string> = {
+  cpp: 'gcc-13.2.0',
+  python: 'cpython-head',
+  java: 'openjdk-jdk-21+35',
+  javascript: 'nodejs-20.17.0',
 };
 
 function normalizeOutput(s: string): string {
@@ -51,22 +51,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Không tìm thấy bài tập.' }, { status: 404 });
     }
 
-    const langCfg = PISTON_LANG_MAP[language];
+    const compiler = WANDBOX_COMPILER_MAP[language];
+    // Wandbox saves Java code as prog.java, so remove `public` from `public class Main`
+    const preparedCode =
+      language === 'java' ? code.replace(/\bpublic\s+class\s+Main\b/g, 'class Main') : code;
+
     const results: TestCaseResult[] = [];
     let overallVerdict: 'AC' | 'WA' | 'CE' | 'RE' | 'TLE' = 'AC';
 
     for (let i = 0; i < problem.testCases.length; i++) {
       const tc = problem.testCases[i];
 
-      const upstream = await fetch('https://emkc.org/api/v2/piston/execute', {
+      const upstream = await fetch('https://wandbox.org/api/compile.json', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          language: langCfg.language,
-          version: langCfg.version,
-          files: [{ name: language === 'java' ? 'Main.java' : undefined, content: code }],
+          compiler,
+          code: preparedCode,
           stdin: tc.input,
-          run_timeout: 3000,
         }),
         cache: 'no-store',
       });
@@ -81,24 +83,29 @@ export async function POST(req: NextRequest) {
       }
 
       const payload = (await upstream.json()) as {
-        compile?: { code?: number; stderr?: string; stdout?: string };
-        run?: { code?: number; signal?: string | null; stdout?: string; stderr?: string };
+        status?: string;
+        signal?: string;
+        compiler_error?: string;
+        compiler_message?: string;
+        program_output?: string;
+        program_error?: string;
+        program_message?: string;
       };
 
-      // Compile error
-      if (payload.compile && payload.compile.code !== 0) {
+      // Compile Error
+      if (payload.compiler_error && payload.compiler_error.trim().length > 0) {
         overallVerdict = 'CE';
         results.push({
           index: i + 1,
           isHidden: Boolean(tc.isHidden),
           status: 'CE',
-          stderr: (payload.compile.stderr || payload.compile.stdout || 'Lỗi biên dịch').slice(0, 800),
+          stderr: payload.compiler_error.slice(0, 800),
         });
         break;
       }
 
-      const run = payload.run ?? {};
-      if (run.signal === 'SIGKILL') {
+      // Time Limit / Killed
+      if (payload.signal && /kill|xcpu/i.test(payload.signal)) {
         overallVerdict = 'TLE';
         results.push({
           index: i + 1,
@@ -109,19 +116,20 @@ export async function POST(req: NextRequest) {
         continue;
       }
 
-      if (run.code !== 0) {
+      // Runtime Error
+      if (payload.status !== undefined && payload.status !== '0') {
         overallVerdict = 'RE';
         results.push({
           index: i + 1,
           isHidden: Boolean(tc.isHidden),
           status: 'RE',
           input: tc.isHidden ? undefined : tc.input,
-          stderr: (run.stderr || 'Runtime error').slice(0, 500),
+          stderr: (payload.program_error || payload.program_message || `Exit code ${payload.status}`).slice(0, 500),
         });
         continue;
       }
 
-      const actual = normalizeOutput(run.stdout || '');
+      const actual = normalizeOutput(payload.program_output ?? payload.program_message ?? '');
       const expected = normalizeOutput(tc.expected);
       if (actual === expected) {
         results.push({

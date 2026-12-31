@@ -301,10 +301,10 @@ export default function PracticePage() {
                   onChange={(e) => setLanguage(e.target.value as JudgeLanguage)}
                   className="ptit-input py-1.5 text-xs font-bold"
                 >
-                  <option value="cpp">C++ (GCC 10.2)</option>
-                  <option value="python">Python 3.10</option>
-                  <option value="java">Java 15</option>
-                  <option value="javascript">JavaScript (Node 18)</option>
+                  <option value="cpp">C++ (GCC 13.2)</option>
+                  <option value="python">Python 3</option>
+                  <option value="java">Java 21</option>
+                  <option value="javascript">JavaScript (Node 20)</option>
                 </select>
 
                 <div className="flex items-center gap-2">
