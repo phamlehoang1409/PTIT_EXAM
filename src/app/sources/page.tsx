@@ -94,8 +94,9 @@ export default function SourcesPage() {
           [
             { id: 'all', label: `Tất cả (${VERIFIED_PTIT_SOURCES.length})` },
             { id: 'github', label: 'GitHub Repos' },
+            { id: 'gdrive', label: 'Google Drive' },
             { id: 'studocu', label: 'Studocu' },
-            { id: 'cuuduongthancong', label: 'Cửu Dương Thần Công' },
+            { id: 'cuuduongthancong', label: 'Web tổng hợp' },
           ] as const
         ).map((tab) => (
           <button
