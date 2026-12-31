@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Download, ExternalLink, FileText, X } from 'lucide-react';
+import { Download, ExternalLink, FileText, Globe, X } from 'lucide-react';
 
 interface PdfViewerProps {
   title: string;
@@ -13,21 +13,81 @@ interface PdfViewerProps {
   heightClass?: string;
 }
 
-function getPreviewUrl(rawUrl: string): { url: string; kind: 'pdf' | 'image' | 'external' } {
+const ALLOWED_PROXY_PREFIXES = [
+  'https://raw.githubusercontent.com/khoivux/DocsPTIT/',
+  'https://raw.githubusercontent.com/0xl4p/Giao-Trinh-PTIT/',
+  'https://raw.githubusercontent.com/nvbangg/PTIT-Docs/',
+];
+
+const NON_EMBEDDABLE_HOSTS = [
+  'studocu.com',
+  'studocu.vn',
+  'cuuduongthancong.com',
+  'github.com',
+];
+
+function getPreviewUrl(rawUrl: string): {
+  url: string;
+  downloadUrl: string;
+  kind: 'pdf' | 'image' | 'external' | 'docx';
+  hostLabel?: string;
+} {
   const lower = rawUrl.toLowerCase();
+
+  // Google Drive direct preview
   if (lower.includes('drive.google.com/file/d/')) {
     const match = rawUrl.match(/\/file\/d\/([^/]+)/);
     if (match?.[1]) {
-      return { url: `https://drive.google.com/file/d/${match[1]}/preview`, kind: 'pdf' };
+      return {
+        url: `https://drive.google.com/file/d/${match[1]}/preview`,
+        downloadUrl: `https://drive.google.com/uc?export=download&id=${match[1]}`,
+        kind: 'pdf',
+      };
     }
   }
+
+  // Verified GitHub raw PDFs -> stream inline via our allowlisted pdf-proxy
+  if (
+    lower.endsWith('.pdf') &&
+    ALLOWED_PROXY_PREFIXES.some((prefix) => rawUrl.startsWith(prefix))
+  ) {
+    const encoded = encodeURIComponent(rawUrl);
+    return {
+      url: `/api/pdf-proxy?url=${encoded}`,
+      downloadUrl: `/api/pdf-proxy?url=${encoded}&download=1`,
+      kind: 'pdf',
+    };
+  }
+
   if (/\.(png|jpe?g|webp|gif)(\?|$)/i.test(lower)) {
-    return { url: rawUrl, kind: 'image' };
+    return { url: rawUrl, downloadUrl: rawUrl, kind: 'image' };
   }
+
   if (/\.(docx?)(\?|$)/i.test(lower)) {
-    return { url: rawUrl, kind: 'external' };
+    return { url: rawUrl, downloadUrl: rawUrl, kind: 'docx' };
   }
-  return { url: rawUrl, kind: 'pdf' };
+
+  // Detect websites that send X-Frame-Options: DENY (Studocu, GitHub repo pages, etc.)
+  try {
+    const u = new URL(rawUrl);
+    const host = u.hostname.replace(/^www\./, '');
+    if (NON_EMBEDDABLE_HOSTS.some((blocked) => host === blocked || host.endsWith(`.${blocked}`))) {
+      return {
+        url: rawUrl,
+        downloadUrl: rawUrl,
+        kind: 'external',
+        hostLabel: host,
+      };
+    }
+  } catch {
+    // local path like /api/exams/.../file
+  }
+
+  return {
+    url: rawUrl,
+    downloadUrl: rawUrl.includes('?') ? `${rawUrl}&download=1` : `${rawUrl}?download=1`,
+    kind: 'pdf',
+  };
 }
 
 export function PdfViewer({
@@ -121,7 +181,9 @@ export function PdfViewer({
             </button>
           ) : (
             <a
-              href={currentRaw.includes('?') ? `${currentRaw}&download=1` : `${currentRaw}?download=1`}
+              href={preview.downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="ptit-btn-primary inline-flex items-center gap-1 px-3 py-1.5 text-xs"
             >
               <Download className="h-3.5 w-3.5" />
@@ -163,6 +225,37 @@ export function PdfViewer({
             />
           </div>
         ) : preview.kind === 'external' ? (
+          <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center sm:p-10">
+            <div
+              className="flex h-16 w-16 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: 'var(--color-primary-soft)',
+                color: 'var(--color-primary)',
+              }}
+            >
+              <Globe className="h-8 w-8" />
+            </div>
+            <h3 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>
+              Tài liệu lưu trữ ngoài ({preview.hostLabel})
+            </h3>
+            <p className="max-w-lg text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              Trang web <strong>{preview.hostLabel}</strong> không cho phép nhúng trực tiếp trong
+              khung xem trước (chính sách bảo mật <code>X-Frame-Options</code>). Vui lòng bấm nút
+              bên dưới để mở xem trực tiếp tài liệu gốc trong tab mới.
+            </p>
+            <div className="mt-2 flex flex-wrap justify-center gap-3">
+              <a
+                href={currentRaw}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ptit-btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm"
+              >
+                <ExternalLink className="h-4 w-4" />
+                Mở tài liệu gốc trên {preview.hostLabel}
+              </a>
+            </div>
+          </div>
+        ) : preview.kind === 'docx' ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
             <FileText className="h-12 w-12" style={{ color: 'var(--color-primary)' }} />
             <p className="font-bold" style={{ color: 'var(--color-text)' }}>
@@ -173,7 +266,7 @@ export function PdfViewer({
               trong tab mới để xem đầy đủ định dạng.
             </p>
             <a
-              href={currentRaw}
+              href={preview.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="ptit-btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm"

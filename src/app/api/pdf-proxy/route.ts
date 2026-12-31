@@ -1,0 +1,56 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+const ALLOWED_RAW_PREFIXES = [
+  'https://raw.githubusercontent.com/khoivux/DocsPTIT/',
+  'https://raw.githubusercontent.com/0xl4p/Giao-Trinh-PTIT/',
+  'https://raw.githubusercontent.com/nvbangg/PTIT-Docs/',
+] as const;
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const targetUrl = searchParams.get('url') || '';
+  const asDownload = searchParams.get('download') === '1';
+
+  const isAllowed = ALLOWED_RAW_PREFIXES.some((prefix) => targetUrl.startsWith(prefix));
+  if (!isAllowed || !targetUrl.toLowerCase().endsWith('.pdf')) {
+    return NextResponse.json(
+      { error: 'Nguồn PDF không nằm trong danh sách cho phép.' },
+      { status: 403 }
+    );
+  }
+
+  try {
+    const upstream = await fetch(targetUrl, {
+      headers: { 'User-Agent': 'PTIT-Exam-Hub-PDF-Viewer' },
+      next: { revalidate: 86400 },
+    });
+
+    if (!upstream.ok || !upstream.body) {
+      return NextResponse.json(
+        { error: `Không thể tải file PDF từ nguồn gốc (HTTP ${upstream.status}).` },
+        { status: upstream.status === 404 ? 404 : 502 }
+      );
+    }
+
+    const rawName = decodeURIComponent(targetUrl.split('/').pop() || 'ptit-exam.pdf').replace(
+      /["\r\n]/g,
+      '_'
+    );
+    const encodedName = encodeURIComponent(rawName);
+
+    return new NextResponse(upstream.body, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `${asDownload ? 'attachment' : 'inline'}; filename="ptit-exam.pdf"; filename*=UTF-8''${encodedName}`,
+        'Cache-Control': 'public, max-age=86400, s-maxage=86400',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  } catch {
+    return NextResponse.json(
+      { error: 'Lỗi kết nối khi tải file PDF từ GitHub.' },
+      { status: 502 }
+    );
+  }
+}
