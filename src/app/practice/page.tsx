@@ -84,22 +84,27 @@ export default function PracticePage() {
     }
   };
 
-  // --- MOCK QUIZ STATE ---
+  // --- MOCK QUIZ STATE (REAL EXAM ROOM) ---
   const [selectedExamId, setSelectedExamId] = useState(MOCK_EXAMS[0].id);
+  const [quizStarted, setQuizStarted] = useState(false);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(MOCK_EXAMS[0].durationMinutes * 60);
 
   const mockExam = MOCK_EXAMS.find((m) => m.id === selectedExamId) ?? MOCK_EXAMS[0];
+  const answeredCount = mockExam.questions.filter((q) => answers[q.id] !== undefined).length;
+  const remainingCount = mockExam.questions.length - answeredCount;
+  const allAnswered = remainingCount === 0;
 
   useEffect(() => {
+    setQuizStarted(false);
     setAnswers({});
     setSubmittedQuiz(false);
     setSecondsLeft(mockExam.durationMinutes * 60);
   }, [mockExam]);
 
   useEffect(() => {
-    if (mode !== 'quiz' || submittedQuiz) return;
+    if (mode !== 'quiz' || !quizStarted || submittedQuiz) return;
     const t = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -110,7 +115,7 @@ export default function PracticePage() {
       });
     }, 1000);
     return () => clearInterval(t);
-  }, [mode, submittedQuiz]);
+  }, [mode, quizStarted, submittedQuiz]);
 
   const formatTime = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -396,14 +401,15 @@ export default function PracticePage() {
         </div>
       )}
 
-      {/* MODE: MOCK QUIZ WITH FULL ANSWERS AT THE END */}
+      {/* MODE: MOCK QUIZ — REAL EXAM ROOM */}
       {mode === 'quiz' && (
         <div className="space-y-6">
           <div className="ptit-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
             <select
               value={selectedExamId}
+              disabled={quizStarted && !submittedQuiz}
               onChange={(e) => setSelectedExamId(e.target.value)}
-              className="ptit-input flex-1 text-sm font-bold sm:max-w-lg"
+              className="ptit-input flex-1 text-sm font-bold disabled:opacity-60 sm:max-w-lg"
             >
               {MOCK_EXAMS.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -412,139 +418,278 @@ export default function PracticePage() {
               ))}
             </select>
 
-            <div className="flex items-center gap-3">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-bold"
-                style={{
-                  borderColor: 'var(--color-primary-border)',
-                  backgroundColor: 'var(--color-primary-soft)',
-                  color: 'var(--color-primary)',
-                }}
-              >
-                <Clock className="h-4 w-4" />
-                {formatTime(secondsLeft)}
-              </span>
-              {submittedQuiz && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {quizStarted && (
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-bold ${
+                    !submittedQuiz && secondsLeft <= 120 ? 'animate-pulse badge-rejected' : ''
+                  }`}
+                  style={
+                    submittedQuiz || secondsLeft > 120
+                      ? {
+                          borderColor: 'var(--color-primary-border)',
+                          backgroundColor: 'var(--color-primary-soft)',
+                          color: 'var(--color-primary)',
+                        }
+                      : undefined
+                  }
+                >
+                  <Clock className="h-4 w-4" />
+                  {formatTime(secondsLeft)}
+                </span>
+              )}
+              {quizStarted && !submittedQuiz && (
+                <span
+                  className="rounded-full border px-3 py-1.5 text-xs font-bold"
+                  style={{
+                    borderColor: allAnswered ? 'var(--color-success-border)' : 'var(--color-border-strong)',
+                    backgroundColor: allAnswered ? 'var(--color-success-bg)' : 'var(--color-surface-muted)',
+                    color: allAnswered ? 'var(--color-success-text)' : 'var(--color-text-secondary)',
+                  }}
+                >
+                  Đã làm {answeredCount}/{mockExam.questions.length}
+                </span>
+              )}
+              {(submittedQuiz || quizStarted) && (
                 <button
                   type="button"
                   onClick={() => {
+                    if (
+                      quizStarted &&
+                      !submittedQuiz &&
+                      !confirm('Bạn đang trong giờ làm bài. Bạn chắc chắn muốn hủy và làm lại?')
+                    ) {
+                      return;
+                    }
+                    setQuizStarted(false);
                     setAnswers({});
                     setSubmittedQuiz(false);
                     setSecondsLeft(mockExam.durationMinutes * 60);
                   }}
                   className="ptit-btn-secondary px-3.5 py-1.5 text-xs"
                 >
-                  Làm lại
+                  {submittedQuiz ? 'Làm đề mới' : 'Thoát phòng thi'}
                 </button>
               )}
             </div>
           </div>
 
-          <div className="space-y-4">
-            {mockExam.questions.map((q, idx) => {
-              const chosen = answers[q.id];
-              return (
-                <div key={q.id} className="ptit-card rounded-2xl p-5">
-                  <h3 className="text-base font-bold" style={{ color: 'var(--color-text)' }}>
-                    Câu {idx + 1}: {q.question}
-                  </h3>
-                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {q.options.map((opt, optIdx) => {
-                      const isChosen = chosen === optIdx;
-                      const isCorrect = optIdx === q.correctIndex;
-                      let styleClass = '';
-                      if (submittedQuiz) {
-                        if (isCorrect) styleClass = 'badge-approved';
-                        else if (isChosen && !isCorrect) styleClass = 'badge-rejected';
-                      }
-                      return (
-                        <button
-                          key={optIdx}
-                          type="button"
-                          disabled={submittedQuiz}
-                          onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
-                          className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors ${styleClass}`}
-                          style={
-                            !submittedQuiz
-                              ? {
-                                  backgroundColor: isChosen
-                                    ? 'var(--color-primary-soft)'
-                                    : 'var(--color-bg)',
-                                  borderColor: isChosen
-                                    ? 'var(--color-primary)'
-                                    : 'var(--color-border)',
-                                  color: 'var(--color-text)',
-                                }
-                              : undefined
-                          }
-                        >
-                          <span className="font-bold">{String.fromCharCode(65 + optIdx)}.</span>
-                          <span>{opt}</span>
-                        </button>
-                      );
-                    })}
+          {!quizStarted ? (
+            <div className="ptit-card mx-auto max-w-2xl rounded-2xl p-8 text-center">
+              <div
+                className="mx-auto mb-3 inline-flex rounded-full px-3 py-1 text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--color-primary-soft)',
+                  color: 'var(--color-primary)',
+                  border: '1px solid var(--color-primary-border)',
+                }}
+              >
+                PHÒNG THI THỬ PTIT — {mockExam.subjectCode}
+              </div>
+              <h2 className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
+                {mockExam.title}
+              </h2>
+              <div className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-3 text-sm">
+                <div className="rounded-xl border p-3" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
+                  <div className="text-lg font-bold" style={{ color: 'var(--color-primary)' }}>
+                    {mockExam.questions.length}
                   </div>
+                  <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Số câu</div>
                 </div>
-              );
-            })}
-          </div>
-
-          {!submittedQuiz ? (
-            <div className="flex justify-center">
+                <div className="rounded-xl border p-3" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
+                  <div className="text-lg font-bold" style={{ color: 'var(--color-primary)' }}>
+                    {mockExam.durationMinutes}p
+                  </div>
+                  <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Thời gian</div>
+                </div>
+                <div className="rounded-xl border p-3" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
+                  <div className="text-lg font-bold" style={{ color: 'var(--color-primary)' }}>
+                    10.0
+                  </div>
+                  <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Thang điểm</div>
+                </div>
+              </div>
+              <ul
+                className="mx-auto mt-5 max-w-md space-y-1.5 text-left text-xs leading-relaxed"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
+                <li>• Đồng hồ đếm ngược ngay khi bấm <strong>Bắt đầu làm bài</strong>.</li>
+                <li>• <strong>Bắt buộc trả lời đủ {mockExam.questions.length}/{mockExam.questions.length} câu</strong> mới được bấm nộp bài.</li>
+                <li>• Khi hết giờ (<strong>00:00</strong>), hệ thống tự động thu bài và chấm điểm.</li>
+                <li>• Đáp án đúng &amp; giải thích chi tiết chỉ hiển thị ở cuối sau khi nộp bài.</li>
+              </ul>
               <button
                 type="button"
-                onClick={() => setSubmittedQuiz(true)}
-                className="ptit-btn-primary inline-flex items-center gap-2 px-8 py-3 text-base"
+                onClick={() => {
+                  setAnswers({});
+                  setSubmittedQuiz(false);
+                  setSecondsLeft(mockExam.durationMinutes * 60);
+                  setQuizStarted(true);
+                }}
+                className="ptit-btn-primary mt-6 inline-flex items-center gap-2 px-8 py-3 text-base"
               >
-                <FileCheck2 className="h-5 w-5" />
-                Nộp bài &amp; Xem đáp án ở cuối
+                <Play className="h-5 w-5" />
+                Bắt đầu làm bài
               </button>
             </div>
           ) : (
-            <section className="ptit-card rounded-2xl p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-4" style={{ borderColor: 'var(--color-border)' }}>
-                <h2 className="text-2xl font-bold" style={{ color: 'var(--color-primary)' }}>
-                  Kết quả &amp; Đáp án chi tiết
-                </h2>
-                <div className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
-                  Điểm: <span style={{ color: 'var(--color-primary)' }}>{score10}/10</span> ({correctCount}/{mockExam.questions.length} câu đúng)
-                </div>
+            <>
+              {/* Quick question navigator */}
+              <div className="ptit-card flex flex-wrap items-center gap-2 rounded-2xl p-4">
+                <span className="mr-1 text-xs font-bold" style={{ color: 'var(--color-text-muted)' }}>
+                  Phiếu trả lời:
+                </span>
+                {mockExam.questions.map((q, idx) => {
+                  const isDone = answers[q.id] !== undefined;
+                  const isRight = submittedQuiz && answers[q.id] === q.correctIndex;
+                  const isWrong = submittedQuiz && answers[q.id] !== q.correctIndex;
+                  return (
+                    <a
+                      key={q.id}
+                      href={`#quiz-q-${q.id}`}
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-bold transition-colors ${
+                        isRight ? 'badge-approved' : isWrong ? 'badge-rejected' : ''
+                      }`}
+                      style={
+                        !submittedQuiz
+                          ? {
+                              backgroundColor: isDone ? 'var(--color-primary)' : 'var(--color-bg)',
+                              borderColor: isDone ? 'var(--color-primary)' : 'var(--color-border-strong)',
+                              color: isDone ? '#FFFFFF' : 'var(--color-text)',
+                            }
+                          : undefined
+                      }
+                    >
+                      {idx + 1}
+                    </a>
+                  );
+                })}
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {mockExam.questions.map((q, idx) => {
-                  const isRight = answers[q.id] === q.correctIndex;
+                  const chosen = answers[q.id];
                   return (
                     <div
+                      id={`quiz-q-${q.id}`}
                       key={q.id}
-                      className="rounded-xl border p-4 text-sm"
-                      style={{
-                        borderColor: 'var(--color-border)',
-                        backgroundColor: 'var(--color-bg)',
-                      }}
+                      className="ptit-card scroll-mt-24 rounded-2xl p-5"
                     >
-                      <div className="flex items-center gap-2 font-bold">
-                        {isRight ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                        ) : (
-                          <XCircle className="h-4 w-4 text-red-500" />
-                        )}
-                        <span>
-                          Câu {idx + 1}: Đáp án đúng là{' '}
-                          <strong style={{ color: 'var(--color-primary)' }}>
-                            {String.fromCharCode(65 + q.correctIndex)}
-                          </strong>
-                          {' '}({q.options[q.correctIndex]})
-                        </span>
+                      <h3 className="text-base font-bold" style={{ color: 'var(--color-text)' }}>
+                        Câu {idx + 1}: {q.question}
+                      </h3>
+                      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {q.options.map((opt, optIdx) => {
+                          const isChosen = chosen === optIdx;
+                          const isCorrect = optIdx === q.correctIndex;
+                          let styleClass = '';
+                          if (submittedQuiz) {
+                            if (isCorrect) styleClass = 'badge-approved';
+                            else if (isChosen && !isCorrect) styleClass = 'badge-rejected';
+                          }
+                          return (
+                            <button
+                              key={optIdx}
+                              type="button"
+                              disabled={submittedQuiz}
+                              onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
+                              className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors ${styleClass}`}
+                              style={
+                                !submittedQuiz
+                                  ? {
+                                      backgroundColor: isChosen
+                                        ? 'var(--color-primary-soft)'
+                                        : 'var(--color-bg)',
+                                      borderColor: isChosen
+                                        ? 'var(--color-primary)'
+                                        : 'var(--color-border)',
+                                      color: 'var(--color-text)',
+                                    }
+                                  : undefined
+                              }
+                            >
+                              <span className="font-bold">{String.fromCharCode(65 + optIdx)}.</span>
+                              <span>{opt}</span>
+                            </button>
+                          );
+                        })}
                       </div>
-                      <p className="mt-1.5 pl-6 text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-                        <strong>Giải thích:</strong> {q.explanation}
-                      </p>
                     </div>
                   );
                 })}
               </div>
-            </section>
+
+              {!submittedQuiz ? (
+                <div className="ptit-card flex flex-col items-center justify-center gap-2 rounded-2xl p-5 text-center">
+                  <button
+                    type="button"
+                    disabled={!allAnswered}
+                    onClick={() => {
+                      if (!allAnswered) return;
+                      setSubmittedQuiz(true);
+                    }}
+                    className="ptit-btn-primary inline-flex items-center gap-2 px-8 py-3 text-base"
+                  >
+                    <FileCheck2 className="h-5 w-5" />
+                    Nộp bài &amp; Xem đáp án
+                  </button>
+                  {!allAnswered ? (
+                    <p className="text-xs font-bold" style={{ color: 'var(--color-primary)' }}>
+                      Bắt buộc trả lời đủ câu hỏi trước khi nộp — còn {remainingCount} câu chưa chọn đáp án.
+                    </p>
+                  ) : (
+                    <p className="text-xs font-semibold" style={{ color: 'var(--color-success-text)' }}>
+                      Bạn đã trả lời đủ {mockExam.questions.length}/{mockExam.questions.length} câu — sẵn sàng nộp bài!
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <section className="ptit-card rounded-2xl p-6">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-4" style={{ borderColor: 'var(--color-border)' }}>
+                    <h2 className="text-2xl font-bold" style={{ color: 'var(--color-primary)' }}>
+                      Kết quả &amp; Đáp án chi tiết
+                    </h2>
+                    <div className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
+                      Điểm: <span style={{ color: 'var(--color-primary)' }}>{score10}/10</span> ({correctCount}/{mockExam.questions.length} câu đúng)
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {mockExam.questions.map((q, idx) => {
+                      const isRight = answers[q.id] === q.correctIndex;
+                      return (
+                        <div
+                          key={q.id}
+                          className="rounded-xl border p-4 text-sm"
+                          style={{
+                            borderColor: 'var(--color-border)',
+                            backgroundColor: 'var(--color-bg)',
+                          }}
+                        >
+                          <div className="flex items-center gap-2 font-bold">
+                            {isRight ? (
+                              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                            ) : (
+                              <XCircle className="h-4 w-4 text-red-500" />
+                            )}
+                            <span>
+                              Câu {idx + 1}: Đáp án đúng là{' '}
+                              <strong style={{ color: 'var(--color-primary)' }}>
+                                {String.fromCharCode(65 + q.correctIndex)}
+                              </strong>
+                              {' '}({q.options[q.correctIndex]})
+                            </span>
+                          </div>
+                          <p className="mt-1.5 pl-6 text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+                            <strong>Giải thích:</strong> {q.explanation}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+            </>
           )}
         </div>
       )}
