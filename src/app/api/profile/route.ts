@@ -45,12 +45,23 @@ export async function PATCH(req: NextRequest) {
 
     if (isSupabaseConfigured()) {
       const supabase = await getSupabaseDataClient();
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('users')
         .update(payload)
         .eq('id', auth.user.id)
         .select('id, full_name, student_id, email, role, faculty_id, status, created_at, avatar_url')
         .single();
+
+      if (error && error.message?.toLowerCase().includes('avatar_url') && payload.avatar_url === undefined) {
+        const retry = await supabase
+          .from('users')
+          .update(payload)
+          .eq('id', auth.user.id)
+          .select('id, full_name, student_id, email, role, faculty_id, status, created_at')
+          .single();
+        data = retry.data ? { ...retry.data, avatar_url: null } : null;
+        error = retry.error;
+      }
 
       if (error) {
         if (error.message?.toLowerCase().includes('avatar_url')) {

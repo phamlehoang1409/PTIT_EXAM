@@ -103,7 +103,7 @@ export function Navbar() {
               href={item.href}
               prefetch
               onClick={() => setMobileOpen(false)}
-              className="whitespace-nowrap rounded-md px-3 py-2 text-[15px] font-semibold transition-colors"
+              className="shrink-0 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-semibold transition-colors lg:px-3 lg:text-[15px]"
               style={{
                 color: isActive(item.href) ? 'var(--color-primary)' : 'var(--color-text-secondary)',
                 backgroundColor: isActive(item.href) ? 'var(--color-primary-soft)' : 'transparent',
@@ -115,7 +115,7 @@ export function Navbar() {
           {user && (
             <Link
               href="/favorites"
-              className="flex items-center gap-1.5 rounded-md px-3 py-2 text-[15px] font-semibold transition-colors"
+              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-semibold transition-colors lg:px-3 lg:text-[15px]"
               style={{
                 color: isActive('/favorites')
                   ? 'var(--color-primary)'
@@ -125,14 +125,14 @@ export function Navbar() {
                   : 'transparent',
               }}
             >
-              <Bookmark className="h-4 w-4" />
+              <Bookmark className="h-4 w-4 shrink-0" />
               Đã lưu
             </Link>
           )}
           {user?.role === 'admin' && (
             <Link
               href="/admin"
-              className="flex items-center gap-1.5 rounded-md px-3 py-2 text-[15px] font-bold transition-colors"
+              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-bold transition-colors lg:px-3 lg:text-[15px]"
               style={{
                 color: isActive('/admin') ? '#FFFFFF' : 'var(--color-primary)',
                 backgroundColor: isActive('/admin')
@@ -140,7 +140,7 @@ export function Navbar() {
                   : 'var(--color-primary-soft)',
               }}
             >
-              <ShieldCheck className="h-4 w-4" />
+              <ShieldCheck className="h-4 w-4 shrink-0" />
               Quản trị
             </Link>
           )}
