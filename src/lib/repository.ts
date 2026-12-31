@@ -278,7 +278,7 @@ export async function listExams(
       viewer || hasSupabaseServiceRoleKey()
         ? await getSupabaseDataClient()
         : createSupabasePublicClient();
-    const canJoinUsers = Boolean(viewer) || hasSupabaseServiceRoleKey();
+    const canJoinUsers = viewer?.role === 'admin' || hasSupabaseServiceRoleKey();
     const selectClause = canJoinUsers
       ? 'id, title, subject_id, academic_year, semester, exam_type, file_url, storage_provider, answer_file_url, uploaded_by, approval_status, download_count, created_at, subjects!inner(id, subject_code, name, faculty_id, credits, faculties(id, name, code)), users(id, full_name, student_id, email, role)'
       : 'id, title, subject_id, academic_year, semester, exam_type, file_url, storage_provider, answer_file_url, uploaded_by, approval_status, download_count, created_at, subjects!inner(id, subject_code, name, faculty_id, credits, faculties(id, name, code))';
@@ -469,7 +469,7 @@ export async function getExamById(id: string, viewer?: User | null): Promise<Exa
       viewer || hasSupabaseServiceRoleKey()
         ? await getSupabaseDataClient()
         : createSupabasePublicClient();
-    const canJoinUsers = Boolean(viewer) || hasSupabaseServiceRoleKey();
+    const canJoinUsers = viewer?.role === 'admin' || hasSupabaseServiceRoleKey();
     const selectClause = canJoinUsers
       ? 'id, title, subject_id, academic_year, semester, exam_type, file_url, storage_provider, answer_file_url, uploaded_by, approval_status, download_count, created_at, subjects(id, subject_code, name, faculty_id, credits, faculties(id, name, code)), users(id, full_name, student_id, email, role)'
       : 'id, title, subject_id, academic_year, semester, exam_type, file_url, storage_provider, answer_file_url, uploaded_by, approval_status, download_count, created_at, subjects(id, subject_code, name, faculty_id, credits, faculties(id, name, code))';
