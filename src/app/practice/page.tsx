@@ -9,12 +9,14 @@ import {
   Lightbulb,
   Play,
   RotateCcw,
+  Shuffle,
   XCircle,
 } from 'lucide-react';
 import {
+  ALL_CODING_PROBLEMS,
   BANK_SUBJECTS,
-  CODING_PROBLEMS,
   generateRandomQuiz,
+  getEmptyTemplate,
   type BankQuestion,
   type JudgeLanguage,
 } from '@/lib/practice-data';
@@ -40,10 +42,10 @@ const VERDICT_META = {
 export default function PracticePage() {
   const [mode, setMode] = useState<'quiz' | 'judge'>('judge');
 
-  // --- CODE JUDGE STATE ---
-  const [selectedProbId, setSelectedProbId] = useState(CODING_PROBLEMS[0].id);
+  // --- CODE JUDGE STATE (RANDOM PROBLEM + EMPTY SKELETON) ---
+  const [selectedProbId, setSelectedProbId] = useState(ALL_CODING_PROBLEMS[0].id);
   const [language, setLanguage] = useState<JudgeLanguage>('cpp');
-  const [code, setCode] = useState(CODING_PROBLEMS[0].starterCode.cpp);
+  const [code, setCode] = useState(getEmptyTemplate('cpp'));
   const [showHint, setShowHint] = useState(false);
   const [judging, setJudging] = useState(false);
   const [judgeError, setJudgeError] = useState('');
@@ -54,10 +56,23 @@ export default function PracticePage() {
     results: TestResult[];
   } | null>(null);
 
-  const problem = CODING_PROBLEMS.find((p) => p.id === selectedProbId) ?? CODING_PROBLEMS[0];
+  const problem = ALL_CODING_PROBLEMS.find((p) => p.id === selectedProbId) ?? ALL_CODING_PROBLEMS[0];
+
+  // Pick a random problem on first load so students never get the same fixed problem
+  useEffect(() => {
+    const idx = Math.floor(Math.random() * ALL_CODING_PROBLEMS.length);
+    setSelectedProbId(ALL_CODING_PROBLEMS[idx].id);
+  }, []);
+
+  const handleRandomProblem = () => {
+    const others = ALL_CODING_PROBLEMS.filter((p) => p.id !== selectedProbId);
+    const pool = others.length > 0 ? others : ALL_CODING_PROBLEMS;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setSelectedProbId(pick.id);
+  };
 
   useEffect(() => {
-    setCode(problem.starterCode[language]);
+    setCode(getEmptyTemplate(language));
     setJudgeOutput(null);
     setJudgeError('');
     setShowHint(false);
@@ -203,11 +218,21 @@ export default function PracticePage() {
           {/* Problem List + Statement */}
           <div className="space-y-4 lg:col-span-5">
             <div className="ptit-card rounded-2xl p-4">
-              <div className="mb-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
-                Chọn bài tập Code PTIT
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+                  Ngân hàng bài IT ({ALL_CODING_PROBLEMS.length} bài)
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRandomProblem}
+                  className="ptit-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+                >
+                  <Shuffle className="h-3.5 w-3.5" />
+                  Đổi đề ngẫu nhiên
+                </button>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-                {CODING_PROBLEMS.map((p) => (
+              <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-1">
+                {ALL_CODING_PROBLEMS.map((p) => (
                   <button
                     key={p.id}
                     type="button"
@@ -343,11 +368,11 @@ export default function PracticePage() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setCode(problem.starterCode[language])}
+                    onClick={() => setCode(getEmptyTemplate(language))}
                     className="ptit-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    Code mẫu
+                    Xóa làm lại
                   </button>
                   <button
                     type="button"

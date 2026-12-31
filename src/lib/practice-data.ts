@@ -854,3 +854,139 @@ export function generateRandomQuiz(selectedSubjectCodes: string[], desiredCount:
     };
   });
 }
+
+// Minimal empty skeletons (NO pre-filled solutions) for real practice
+export function getEmptyTemplate(language: JudgeLanguage): string {
+  switch (language) {
+    case 'cpp':
+      return `#include <iostream>\nusing namespace std;\n\nint main() {\n    // Viết code của bạn tại đây\n    \n    return 0;\n}`;
+    case 'python':
+      return `import sys\n\n# Viết code của bạn tại đây\n`;
+    case 'java':
+      return `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Viết code của bạn tại đây\n        \n    }\n}`;
+    case 'javascript':
+      return `const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n\n// Viết code của bạn tại đây\n`;
+  }
+}
+
+export const EXTRA_CODING_PROBLEMS: CodingProblem[] = [
+  {
+    id: 'prob-sum-digits',
+    code: 'CPP0112',
+    title: 'Tính tổng các chữ số',
+    difficulty: 'Dễ',
+    subjectCode: 'INT1155',
+    description: 'Cho số nguyên không âm N. Hãy tính tổng tất cả các chữ số của N.',
+    inputFormat: 'Một dòng chứa số nguyên không âm N (0 ≤ N ≤ 10^18).',
+    outputFormat: 'In ra tổng các chữ số của N.',
+    testCases: [
+      { input: '12345', expected: '15' },
+      { input: '0', expected: '0' },
+      { input: '999', expected: '27', isHidden: true },
+      { input: '1002003', expected: '6', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Lặp while (n > 0): cộng n % 10 vào tổng rồi chia n = n / 10.',
+  },
+  {
+    id: 'prob-factorial',
+    code: 'CPP0115',
+    title: 'Tính giai thừa N!',
+    difficulty: 'Dễ',
+    subjectCode: 'INT1155',
+    description: 'Cho số nguyên không âm N (0 ≤ N ≤ 20). Hãy tính giá trị N! (quy ước 0! = 1).',
+    inputFormat: 'Một số nguyên N (0 ≤ N ≤ 20).',
+    outputFormat: 'In ra giá trị N!.',
+    testCases: [
+      { input: '5', expected: '120' },
+      { input: '0', expected: '1' },
+      { input: '10', expected: '3628800', isHidden: true },
+      { input: '15', expected: '1307674368000', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Dùng kiểu long long (64-bit) trong C++/Java để không tràn số khi N ≤ 20.',
+  },
+  {
+    id: 'prob-reverse-num',
+    code: 'CPP0118',
+    title: 'Đảo ngược số nguyên dương',
+    difficulty: 'Dễ',
+    subjectCode: 'INT1155',
+    description: 'Cho số nguyên dương N. Hãy in ra số đảo ngược các chữ số của N (loại bỏ số 0 vô nghĩa ở đầu).',
+    inputFormat: 'Một số nguyên dương N (1 ≤ N ≤ 10^12).',
+    outputFormat: 'In ra số nguyên sau khi đảo ngược.',
+    testCases: [
+      { input: '1234', expected: '4321' },
+      { input: '1200', expected: '21' },
+      { input: '7', expected: '7', isHidden: true },
+      { input: '90807', expected: '70809', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Khởi tạo rev = 0; lặp rev = rev * 10 + n % 10; n /= 10.',
+  },
+  {
+    id: 'prob-max-array',
+    code: 'DSA0201',
+    title: 'Tìm phần tử lớn nhất và nhỏ nhất',
+    difficulty: 'Dễ',
+    subjectCode: 'INT1306',
+    description: 'Cho mảng A gồm N số nguyên. Tìm giá trị nhỏ nhất (min) và lớn nhất (max) trong mảng.',
+    inputFormat: 'Dòng 1: N. Dòng 2: N số nguyên cách nhau bởi dấu cách.',
+    outputFormat: 'In ra min và max trên một dòng, cách nhau một dấu cách.',
+    testCases: [
+      { input: '5\n3 9 -2 7 1', expected: '-2 9' },
+      { input: '3\n5 5 5', expected: '5 5' },
+      { input: '4\n-10 -3 -20 -1', expected: '-20 -1', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Khởi tạo minVal = maxVal = a[0] rồi duyệt từ phần tử thứ 1 đến N-1.',
+  },
+  {
+    id: 'prob-count-vowels',
+    code: 'STR0102',
+    title: 'Đếm số nguyên âm trong xâu',
+    difficulty: 'Dễ',
+    subjectCode: 'INT1332',
+    description: 'Cho một xâu ký tự S (chỉ gồm chữ cái tiếng Anh viết thường). Hãy đếm số lượng nguyên âm (a, e, i, o, u) trong S.',
+    inputFormat: 'Một dòng chứa xâu S.',
+    outputFormat: 'In ra số nguyên âm đếm được.',
+    testCases: [
+      { input: 'ptitexamhub', expected: '4' },
+      { input: 'bcdfg', expected: '0' },
+      { input: 'aeiou', expected: '5', isHidden: true },
+      { input: 'hellothere', expected: '4', isHidden: true },
+    ],
+    starterCode: {
+      cpp: getEmptyTemplate('cpp'),
+      python: getEmptyTemplate('python'),
+      java: getEmptyTemplate('java'),
+      javascript: getEmptyTemplate('javascript'),
+    },
+    hint: 'Duyệt từng ký tự c trong S, tăng biến đếm nếu c là một trong a, e, i, o, u.',
+  },
+];
+
+export const ALL_CODING_PROBLEMS: CodingProblem[] = [
+  ...CODING_PROBLEMS,
+  ...EXTRA_CODING_PROBLEMS,
+];

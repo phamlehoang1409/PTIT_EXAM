@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { CODING_PROBLEMS, type JudgeLanguage } from '@/lib/practice-data';
+import { ALL_CODING_PROBLEMS, type JudgeLanguage } from '@/lib/practice-data';
 import { checkRateLimit, verifySameOrigin } from '@/lib/rate-limit';
 
 const judgeSchema = z.object({
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { problemId, language, code } = parsed.data;
-    const problem = CODING_PROBLEMS.find((p) => p.id === problemId);
+    const problem = ALL_CODING_PROBLEMS.find((p) => p.id === problemId);
     if (!problem) {
       return NextResponse.json({ error: 'Không tìm thấy bài tập.' }, { status: 404 });
     }
