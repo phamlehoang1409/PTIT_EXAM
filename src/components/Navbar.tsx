@@ -31,8 +31,6 @@ export function Navbar() {
     { href: '/', label: 'Trang chủ' },
     { href: '/exams', label: 'Kho đề thi' },
     { href: '/practice', label: 'Thi thử' },
-    { href: '/subjects', label: 'Môn học' },
-    { href: '/sources', label: 'Nguồn đề' },
     { href: '/contribute', label: 'Đóng góp' },
   ];
 
@@ -185,25 +183,15 @@ export function Navbar() {
               <div className="flex items-center gap-2 pl-1">
                 <Link
                   href="/profile"
-                  title="Cập nhật hồ sơ & ảnh đại diện"
-                  className="flex items-center gap-2 rounded-full border px-2.5 py-1 text-sm transition-colors hover:border-[var(--color-primary)]"
+                  title="Thông tin tài khoản"
+                  className="flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors hover:border-[var(--color-primary)]"
                   style={{
                     borderColor: 'var(--color-border)',
                     backgroundColor: 'var(--color-surface)',
                     color: 'var(--color-text)',
                   }}
                 >
-                  {user.avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={user.avatar_url}
-                      alt={user.full_name}
-                      className="h-6 w-6 rounded-full border object-cover"
-                      style={{ borderColor: 'var(--color-primary)' }}
-                    />
-                  ) : (
-                    <UserCircle2 className="h-5 w-5" style={{ color: 'var(--color-primary)' }} />
-                  )}
+                  <UserCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--color-primary)' }} />
                   <span className="max-w-[130px] truncate font-bold">{user.full_name}</span>
                   <span
                     className="rounded px-1.5 py-0.5 text-[11px] font-bold uppercase"
@@ -319,23 +307,13 @@ export function Navbar() {
                     onClick={() => setMobileOpen(false)}
                     className="flex min-w-0 items-center gap-2.5"
                   >
-                    {user.avatar_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={user.avatar_url}
-                        alt={user.full_name}
-                        className="h-9 w-9 shrink-0 rounded-full border object-cover"
-                        style={{ borderColor: 'var(--color-primary)' }}
-                      />
-                    ) : (
-                      <UserCircle2 className="h-8 w-8 shrink-0" style={{ color: 'var(--color-primary)' }} />
-                    )}
+                    <UserCircle2 className="h-8 w-8 shrink-0" style={{ color: 'var(--color-primary)' }} />
                     <div className="min-w-0">
                       <div className="truncate font-bold" style={{ color: 'var(--color-text)' }}>
                         {user.full_name}
                       </div>
                       <div className="truncate text-xs" style={{ color: 'var(--color-primary)' }}>
-                        Cập nhật hồ sơ &amp; avatar
+                        Thông tin tài khoản
                       </div>
                     </div>
                   </Link>

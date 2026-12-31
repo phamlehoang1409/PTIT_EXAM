@@ -118,11 +118,25 @@ export default async function HomePage() {
           {/* Instant Search Bar */}
           <div className="mx-auto mt-8 max-w-2xl">
             <SearchSuggest size="lg" />
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/exams" className="ptit-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm">
+                <FileText className="h-4 w-4" />
+                Mở Kho đề thi
+              </Link>
+              <Link href="/practice" className="ptit-btn-secondary inline-flex items-center gap-2 px-5 py-2.5 text-sm">
+                <CheckCircle2 className="h-4 w-4" style={{ color: 'var(--color-primary)' }} />
+                Thi thử &amp; Chấm Code
+              </Link>
+              <Link href="/subjects" className="ptit-btn-secondary inline-flex items-center gap-2 px-5 py-2.5 text-sm">
+                <BookOpen className="h-4 w-4" style={{ color: 'var(--color-primary)' }} />
+                Danh mục môn học
+              </Link>
+            </div>
             <div
-              className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs"
+              className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              <span className="font-bold">Gợi ý nhanh:</span>
+              <span className="font-bold">Tìm nhanh:</span>
               {['INT1340', 'INT1306', 'INT1313', 'BAS1150', 'BAS1203'].map((code) => (
                 <Link
                   key={code}
