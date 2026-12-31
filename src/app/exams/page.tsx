@@ -31,7 +31,7 @@ function ExamsBrowserContent() {
   const [semester, setSemester] = useState(searchParams.get('semester') || '');
   const [examType, setExamType] = useState(searchParams.get('exam_type') || '');
   const [hasAnswer, setHasAnswer] = useState(searchParams.get('has_answer') || '');
-  const [sort, setSort] = useState(searchParams.get('sort') || 'newest');
+  const [sort, setSort] = useState(searchParams.get('sort') || 'popular');
   const [page, setPage] = useState(Number(searchParams.get('page') || 1));
 
   useEffect(() => {
@@ -109,7 +109,7 @@ function ExamsBrowserContent() {
     setSemester('');
     setExamType('');
     setHasAnswer('');
-    setSort('newest');
+    setSort('popular');
     setPage(1);
   };
 
