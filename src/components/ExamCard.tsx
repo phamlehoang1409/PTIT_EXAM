@@ -53,7 +53,13 @@ export function ExamCard({
   };
 
   return (
-    <article className="ptit-card group flex h-full flex-col justify-between rounded-xl p-5 transition-all hover:border-[var(--color-primary)]">
+    <article className="ptit-card ptit-card-hover group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-5">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[3px] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+        style={{
+          background: 'linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-hover) 100%)',
+        }}
+      />
       <div>
         {/* Top Row: Badges */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

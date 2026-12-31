@@ -54,13 +54,7 @@ export function Navbar() {
       }}
     >
       {/* Top institutional bar */}
-      <div
-        className="text-[11px] font-semibold tracking-wide sm:text-xs"
-        style={{
-          backgroundColor: 'var(--color-primary)',
-          color: '#FFFFFF',
-        }}
-      >
+      <div className="ptit-topbar text-[11px] font-semibold tracking-wide sm:text-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-1 sm:px-6">
           <span className="truncate">Học viện Công nghệ Bưu chính Viễn thông (PTIT)</span>
           <span className="hidden shrink-0 sm:inline">

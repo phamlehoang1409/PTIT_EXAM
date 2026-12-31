@@ -66,24 +66,25 @@ export default async function HomePage() {
         </div>
       )}
       {/* Hero Section */}
-      <section
-        className="border-b py-10 sm:py-16"
-        style={{
-          background:
-            'linear-gradient(135deg, var(--color-surface) 0%, var(--color-primary-soft) 100%)',
-          borderColor: 'var(--color-border)',
-        }}
-      >
-        <div className="mx-auto max-w-5xl px-4 text-center sm:px-6">
+      <section className="ptit-hero py-12 sm:py-16">
+        <div className="animate-fade-up mx-auto max-w-5xl px-4 text-center sm:px-6">
           <div className="mb-5 flex justify-center">
-            <Image
-              src="/ptit-logo.png"
-              alt="Logo PTIT"
-              width={72}
-              height={72}
-              className="rounded-full object-contain shadow-md"
-              priority
-            />
+            <div
+              className="rounded-full p-1.5 shadow-elevated"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                border: '1px solid var(--color-primary-border)',
+              }}
+            >
+              <Image
+                src="/ptit-logo.png"
+                alt="Logo PTIT"
+                width={72}
+                height={72}
+                className="h-16 w-16 rounded-full object-contain sm:h-[72px] sm:w-[72px]"
+                priority
+              />
+            </div>
           </div>
 
           <div
@@ -140,23 +141,31 @@ export default async function HomePage() {
           </div>
 
           {/* KPI Strip */}
-          <div className="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             {[
-              { label: 'Khoa / Viện', value: faculties.length, icon: GraduationCap },
+              { label: 'Khoa / Ngành', value: faculties.length, icon: GraduationCap },
               { label: 'Môn học', value: subjects.length, icon: BookOpen },
-              { label: 'Đề đã kiểm duyệt', value: examsRes.total, icon: FileCheck2 },
+              { label: 'Tài liệu & Đề thi', value: examsRes.total, icon: FileCheck2 },
               {
                 label: 'Lượt tải nổi bật',
                 value: totalDownloads,
                 icon: Download,
               },
             ].map((stat) => (
-              <div key={stat.label} className="ptit-card rounded-xl px-4 py-4 text-center">
-                <stat.icon
-                  className="mx-auto mb-1.5 h-5 w-5"
-                  style={{ color: 'var(--color-primary)' }}
-                />
-                <div className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
+              <div
+                key={stat.label}
+                className="ptit-card ptit-card-hover relative overflow-hidden rounded-2xl px-4 py-4 text-center"
+              >
+                <div
+                  className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl"
+                  style={{
+                    backgroundColor: 'var(--color-primary-soft)',
+                    color: 'var(--color-primary)',
+                  }}
+                >
+                  <stat.icon className="h-5 w-5" />
+                </div>
+                <div className="text-2xl font-bold tracking-tight" style={{ color: 'var(--color-text)' }}>
                   {stat.value.toLocaleString('vi-VN')}
                 </div>
                 <div className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>
@@ -195,7 +204,7 @@ export default async function HomePage() {
               <Link
                 key={fac.id}
                 href={`/exams?faculty_id=${fac.id}`}
-                className="ptit-card group rounded-xl p-5 transition-all hover:border-[var(--color-primary)]"
+                className="ptit-card ptit-card-hover group rounded-2xl p-5"
               >
                 <div
                   className="mb-3 inline-flex rounded-md px-2.5 py-1 text-xs font-bold tracking-wider"
