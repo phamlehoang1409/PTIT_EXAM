@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   isPtitEmail,
   isSafeHttpOrLocalUrl,
+  isValidAcademicYearSpan,
+  fullNameSchema,
+  studentIdSchema,
+  strongPasswordSchema,
+  otpTokenSchema,
+  commentSchema,
   registerSchema,
   loginSchema,
   subjectSchema,
@@ -101,5 +107,30 @@ describe('Xác thực domain email PTIT & Validation schemas', () => {
     expect(payload?.email).toBe('sv@stu.ptit.edu.vn');
     expect(payload?.role).toBe('student');
     expect(verifySessionToken(`${token}tampered`)).toBeNull();
+  });
+
+  it('validate chặt mật khẩu mạnh, họ tên tiếng Việt, MSSV PTIT, OTP 6 số và năm học', () => {
+    expect(fullNameSchema.safeParse('Trần Hoàng Anh').success).toBe(true);
+    expect(fullNameSchema.safeParse('An123').success).toBe(false);
+    expect(fullNameSchema.safeParse('Anh').success).toBe(false);
+
+    expect(studentIdSchema.safeParse('B22DCCN045').success).toBe(true);
+    expect(studentIdSchema.safeParse('GV0012').success).toBe(true);
+    expect(studentIdSchema.safeParse('123456').success).toBe(false);
+
+    expect(strongPasswordSchema.safeParse('Ptit@2026').success).toBe(true);
+    expect(strongPasswordSchema.safeParse('password').success).toBe(false);
+    expect(strongPasswordSchema.safeParse('Password123').success).toBe(false);
+
+    expect(otpTokenSchema.safeParse('482910').success).toBe(true);
+    expect(otpTokenSchema.safeParse('12ab56').success).toBe(false);
+    expect(otpTokenSchema.safeParse('12345').success).toBe(false);
+
+    expect(isValidAcademicYearSpan('2024-2025')).toBe(true);
+    expect(isValidAcademicYearSpan('2024-2029')).toBe(false);
+    expect(isValidAcademicYearSpan('2025-2024')).toBe(false);
+
+    expect(commentSchema.safeParse({ content: 'aaaaaaaaaaaa' }).success).toBe(false);
+    expect(commentSchema.safeParse({ content: 'Đề sát với chương trình học' }).success).toBe(true);
   });
 });

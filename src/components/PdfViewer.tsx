@@ -37,7 +37,7 @@ export function PdfViewer({
   onDownload,
   onClose,
   isModal = false,
-  heightClass = 'h-[600px]',
+  heightClass = 'h-[65vh] min-h-[420px] sm:h-[620px]',
 }: PdfViewerProps) {
   const [activeTab, setActiveTab] = useState<'exam' | 'answer'>('exam');
   const currentRaw = activeTab === 'answer' && answerFileUrl ? answerFileUrl : fileUrl;

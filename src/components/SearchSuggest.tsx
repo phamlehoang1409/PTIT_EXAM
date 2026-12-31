@@ -86,7 +86,7 @@ export function SearchSuggest({
     <div ref={containerRef} className="relative w-full">
       <form onSubmit={handleSubmit} className="relative flex items-center">
         <Search
-          className="pointer-events-none absolute left-4 h-5 w-5"
+          className="pointer-events-none absolute left-3 h-4 w-4 sm:left-4 sm:h-5 sm:w-5"
           style={{ color: 'var(--color-text-muted)' }}
         />
         <input
@@ -98,17 +98,17 @@ export function SearchSuggest({
           }}
           placeholder={placeholder}
           aria-label="Tìm kiếm đề thi PTIT"
-          className={`ptit-input w-full pl-12 pr-28 ${
-            size === 'lg' ? 'py-3.5 text-base shadow-elevated' : 'py-2.5 text-sm'
+          className={`ptit-input w-full pl-9 pr-20 sm:pl-12 sm:pr-28 ${
+            size === 'lg' ? 'py-3 text-sm shadow-elevated sm:py-3.5 sm:text-base' : 'py-2.5 text-sm'
           }`}
         />
         <button
           type="submit"
           className={`ptit-btn-primary absolute right-1.5 ${
-            size === 'lg' ? 'px-5 py-2 text-sm' : 'px-3.5 py-1.5 text-xs'
+            size === 'lg' ? 'px-3 py-1.5 text-xs sm:px-5 sm:py-2 sm:text-sm' : 'px-3 py-1.5 text-xs'
           }`}
         >
-          Tìm kiếm
+          Tìm
         </button>
       </form>
 

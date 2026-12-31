@@ -17,7 +17,7 @@ import { SearchSuggest } from '@/components/SearchSuggest';
 import { ExamCard } from '@/components/ExamCard';
 import { APP_NAME, INSTITUTE_NAME } from '@/lib/constants';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function HomePage() {
   let faculties: Awaited<ReturnType<typeof listFaculties>> = [];
@@ -29,21 +29,13 @@ export default async function HomePage() {
     limit: 6,
     totalPages: 1,
   };
-  let allApprovedRes: Awaited<ReturnType<typeof listExams>> = {
-    data: [],
-    total: 0,
-    page: 1,
-    limit: 100,
-    totalPages: 1,
-  };
   let dataLoadError: string | null = null;
 
   try {
-    [faculties, subjects, examsRes, allApprovedRes] = await Promise.all([
+    [faculties, subjects, examsRes] = await Promise.all([
       listFaculties(),
       listSubjects(),
       listExams({ sort: 'popular', limit: 6, page: 1 }),
-      listExams({ limit: 100, page: 1 }),
     ]);
   } catch (err) {
     console.error('[HomePage] Failed to load data from Supabase:', err);
@@ -55,7 +47,7 @@ export default async function HomePage() {
   }
 
   const totalDownloads = examsRes.data.reduce((sum, e) => sum + e.download_count, 0);
-  const totalDownloadsAll = allApprovedRes.data.reduce((sum, e) => sum + e.download_count, 0);
+  const displayedFaculties = faculties.slice(0, 10);
 
   return (
     <div>
@@ -75,7 +67,7 @@ export default async function HomePage() {
       )}
       {/* Hero Section */}
       <section
-        className="border-b py-14 sm:py-20"
+        className="border-b py-10 sm:py-16"
         style={{
           background:
             'linear-gradient(135deg, var(--color-surface) 0%, var(--color-primary-soft) 100%)',
@@ -107,7 +99,7 @@ export default async function HomePage() {
           </div>
 
           <h1
-            className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl"
+            className="text-2xl font-bold leading-tight tracking-tight sm:text-5xl"
             style={{ color: 'var(--color-text)' }}
           >
             <span style={{ color: 'var(--color-primary)' }}>{APP_NAME}</span> — Nền tảng Tổng hợp
@@ -152,10 +144,10 @@ export default async function HomePage() {
             {[
               { label: 'Khoa / Viện', value: faculties.length, icon: GraduationCap },
               { label: 'Môn học', value: subjects.length, icon: BookOpen },
-              { label: 'Đề đã kiểm duyệt', value: allApprovedRes.total, icon: FileCheck2 },
+              { label: 'Đề đã kiểm duyệt', value: examsRes.total, icon: FileCheck2 },
               {
-                label: 'Lượt tải xuống',
-                value: totalDownloadsAll || totalDownloads,
+                label: 'Lượt tải nổi bật',
+                value: totalDownloads,
                 icon: Download,
               },
             ].map((stat) => (
@@ -196,8 +188,8 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {faculties.map((fac) => {
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {displayedFaculties.map((fac) => {
             const subjCount = subjects.filter((s) => s.faculty_id === fac.id).length;
             return (
               <Link
@@ -306,6 +298,12 @@ export default async function HomePage() {
             >
               <Upload className="h-5 w-5" />
               Đóng góp đề thi ngay
+            </Link>
+            <Link
+              href="/sources"
+              className="ptit-btn-secondary inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm"
+            >
+              Khám phá kho nguồn ngoài PTIT
             </Link>
             <Link
               href="/register"

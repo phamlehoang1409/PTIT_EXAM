@@ -90,6 +90,19 @@ export default function AdminDashboardPage() {
   }, [user, examFilterStatus]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab') as AdminTab | null;
+    const srcParam = params.get('source');
+    if (tabParam && ['overview', 'exams', 'subjects', 'users', 'auto-index'].includes(tabParam)) {
+      setTab(tabParam);
+    }
+    if (srcParam) {
+      setSourceUrl(srcParam);
+    }
+  }, []);
+
+  useEffect(() => {
     void loadAll();
   }, [loadAll]);
 
@@ -583,7 +596,7 @@ export default function AdminDashboardPage() {
               <h2 className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
                 Thêm Khoa / Viện mới
               </h2>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <input
                   type="text"
                   required
@@ -598,7 +611,7 @@ export default function AdminDashboardPage() {
                   placeholder="Tên khoa đầy đủ"
                   value={newFaculty.name}
                   onChange={(e) => setNewFaculty({ ...newFaculty, name: e.target.value })}
-                  className="ptit-input col-span-2"
+                  className="ptit-input sm:col-span-2"
                 />
               </div>
               <button type="submit" className="ptit-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-sm">
@@ -610,7 +623,7 @@ export default function AdminDashboardPage() {
               <h2 className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
                 Thêm Môn học mới
               </h2>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <input
                   type="text"
                   required
@@ -635,14 +648,14 @@ export default function AdminDashboardPage() {
                   ))}
                 </select>
               </div>
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <input
                   type="text"
                   required
                   placeholder="Tên môn học"
                   value={newSubject.name}
                   onChange={(e) => setNewSubject({ ...newSubject, name: e.target.value })}
-                  className="ptit-input col-span-3"
+                  className="ptit-input sm:col-span-3"
                 />
                 <input
                   type="number"

@@ -70,7 +70,11 @@ export function Footer() {
               <li>Hỗ trợ email: @stu.ptit.edu.vn</li>
               <li>Giảng viên / Admin: @ptit.edu.vn</li>
               <li>Kiểm duyệt chặt chẽ bản quyền</li>
-              <li>Sẵn sàng triển khai Vercel + Supabase</li>
+              <li>
+                <Link href="/sources" className="hover:underline">
+                  Kho nguồn tài liệu công khai PTIT
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

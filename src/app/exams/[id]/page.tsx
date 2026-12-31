@@ -269,7 +269,7 @@ export default function ExamDetailPage() {
           fileUrl={exam.file_url}
           answerFileUrl={exam.answer_file_url}
           onDownload={(kind) => void handleDownload(kind)}
-          heightClass="h-[680px]"
+          heightClass="h-[65vh] min-h-[420px] sm:h-[680px]"
         />
       </div>
 

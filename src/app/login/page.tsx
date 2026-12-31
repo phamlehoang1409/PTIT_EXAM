@@ -8,6 +8,7 @@ import { AlertCircle, Lock, Mail, LogIn } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { APP_NAME, INSTITUTE_NAME } from '@/lib/constants';
+import { ptitEmailSchema } from '@/lib/validation';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -21,6 +22,15 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    const emailCheck = ptitEmailSchema.safeParse(email);
+    if (!emailCheck.success) {
+      setError(emailCheck.error.issues[0]?.message || 'Email không thuộc tên miền PTIT.');
+      return;
+    }
+    if (!password) {
+      setError('Vui lòng nhập mật khẩu.');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch('/api/auth/login', {

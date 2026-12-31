@@ -31,7 +31,8 @@ export function Navbar() {
     { href: '/', label: 'Trang chủ' },
     { href: '/exams', label: 'Kho đề thi' },
     { href: '/subjects', label: 'Môn học' },
-    { href: '/contribute', label: 'Đóng góp đề' },
+    { href: '/sources', label: 'Nguồn đề' },
+    { href: '/contribute', label: 'Đóng góp' },
   ];
 
   const isActive = (href: string) =>
@@ -48,24 +49,24 @@ export function Navbar() {
     <header
       className="sticky top-0 z-40 border-b backdrop-blur-md transition-colors"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--color-surface) 92%, transparent)',
+        backgroundColor: 'color-mix(in srgb, var(--color-surface) 96%, transparent)',
         borderColor: 'var(--color-border)',
       }}
     >
       {/* Top institutional bar */}
       <div
-        className="text-xs font-semibold tracking-wide"
+        className="text-[11px] font-semibold tracking-wide sm:text-xs"
         style={{
           backgroundColor: 'var(--color-primary)',
           color: '#FFFFFF',
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1 sm:px-6">
-          <span>Học viện Công nghệ Bưu chính Viễn thông (PTIT)</span>
-          <span className="hidden sm:inline">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-1 sm:px-6">
+          <span className="truncate">Học viện Công nghệ Bưu chính Viễn thông (PTIT)</span>
+          <span className="hidden shrink-0 sm:inline">
             {demoMode
-              ? 'Chế độ xem trước Demo • Sẵn sàng kết nối Supabase & Vercel'
-              : 'Chỉ dành cho email @stu.ptit.edu.vn & @ptit.edu.vn'}
+              ? 'Chế độ xem trước Demo'
+              : 'Xác thực email @stu.ptit.edu.vn & @ptit.edu.vn'}
           </span>
         </div>
       </div>
@@ -106,7 +107,9 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md px-3 py-2 text-[15px] font-semibold transition-colors"
+              prefetch
+              onClick={() => setMobileOpen(false)}
+              className="whitespace-nowrap rounded-md px-3 py-2 text-[15px] font-semibold transition-colors"
               style={{
                 color: isActive(item.href) ? 'var(--color-primary)' : 'var(--color-text-secondary)',
                 backgroundColor: isActive(item.href) ? 'var(--color-primary-soft)' : 'transparent',
