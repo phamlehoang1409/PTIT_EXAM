@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({
-      message: `Đã gửi lại mã xác nhận 6 số về hộp thư ${parsed.data.email}.`,
+      message: `Đã gửi lại email xác nhận về hộp thư ${parsed.data.email}.`,
     });
   } catch {
     return NextResponse.json({ error: 'Không thể gửi lại mã OTP.' }, { status: 400 });

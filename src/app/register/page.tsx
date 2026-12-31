@@ -32,8 +32,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  // OTP state
-  const [otpCode, setOtpCode] = useState('');
+  // Email confirmation resend cooldown
   const [cooldown, setCooldown] = useState(0);
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -127,7 +126,7 @@ export default function RegisterPage() {
         setStep('otp');
         setCooldown(60);
         setSuccess(
-          `Hệ thống đã gửi mã xác nhận (6 chữ số) hoặc liên kết kích hoạt đến ${email.trim().toLowerCase()}. Vui lòng kiểm tra hộp thư (kể cả mục Spam/Thư rác).`
+          `Hệ thống đã gửi email xác nhận tới ${email.trim().toLowerCase()}. Vui lòng mở hộp thư và bấm liên kết kích hoạt để hoàn tất đăng ký.`
         );
         return;
       }
@@ -135,43 +134,6 @@ export default function RegisterPage() {
       await refreshSession();
       router.push('/exams');
       router.refresh();
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setSuccess('');
-    const cleaned = otpCode.replace(/\D/g, '').slice(0, 6);
-    if (cleaned.length !== 6) {
-      setFieldErrors({ otp: 'Vui lòng nhập đủ 6 chữ số trong mã xác nhận.' });
-      return;
-    }
-    setFieldErrors({});
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/auth/verify-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          token: cleaned,
-          type: 'signup',
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error || 'Xác thực OTP thất bại.');
-        return;
-      }
-      setSuccess(json.message);
-      await refreshSession();
-      setTimeout(() => {
-        router.push('/exams');
-        router.refresh();
-      }, 900);
     } finally {
       setSubmitting(false);
     }
@@ -235,9 +197,9 @@ export default function RegisterPage() {
         )}
 
         {step === 'otp' ? (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
+          <div className="space-y-4">
             <div
-              className="rounded-xl border p-4 text-center text-sm"
+              className="rounded-xl border p-5 text-center text-sm"
               style={{
                 backgroundColor: 'var(--color-surface-muted)',
                 borderColor: 'var(--color-border)',
@@ -245,46 +207,31 @@ export default function RegisterPage() {
               }}
             >
               <MailCheck
-                className="mx-auto mb-2 h-8 w-8"
+                className="mx-auto mb-2.5 h-10 w-10"
                 style={{ color: 'var(--color-primary)' }}
               />
-              Mã xác nhận 6 số đã được gửi tới:
-              <div className="mt-1 break-all font-bold" style={{ color: 'var(--color-text)' }}>
+              <div className="font-bold" style={{ color: 'var(--color-text)' }}>
+                Vui lòng kiểm tra email sinh viên PTIT của bạn
+              </div>
+              <div className="mt-1 break-all font-bold" style={{ color: 'var(--color-primary)' }}>
                 {email.trim().toLowerCase()}
               </div>
+              <ol className="mt-4 space-y-1.5 text-left text-xs leading-relaxed">
+                <li>1. Mở hộp thư đến của email PTIT (kiểm tra thêm mục <strong>Spam / Thư rác</strong> nếu chưa thấy).</li>
+                <li>2. Bấm vào nút/liên kết <strong>Confirm your mail</strong> trong email xác nhận.</li>
+                <li>3. Tài khoản sẽ tự động kích hoạt và chuyển thẳng vào kho đề thi <strong>PTIT Exam Hub</strong>.</li>
+              </ol>
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-center text-sm font-bold" style={{ color: 'var(--color-text)' }}>
-                Nhập mã xác nhận (6 chữ số)
-              </label>
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="000000"
-                className="ptit-input w-full text-center text-2xl font-bold tracking-[0.5em]"
-              />
-              {fieldErrors.otp && (
-                <p className="mt-1 text-center text-xs font-semibold text-red-600">
-                  {fieldErrors.otp}
-                </p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting || otpCode.length !== 6}
+            <Link
+              href="/login"
               className="ptit-btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm"
             >
               <CheckCircle2 className="h-4 w-4" />
-              {submitting ? 'Đang xác minh...' : 'Xác nhận & Kích hoạt tài khoản'}
-            </button>
+              Tôi đã xác nhận — Đăng nhập ngay
+            </Link>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
               <button
                 type="button"
                 disabled={cooldown > 0 || submitting}
@@ -293,13 +240,12 @@ export default function RegisterPage() {
                 style={{ color: 'var(--color-primary)' }}
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                {cooldown > 0 ? `Gửi lại mã sau ${cooldown}s` : 'Gửi lại mã xác nhận'}
+                {cooldown > 0 ? `Gửi lại email sau ${cooldown}s` : 'Gửi lại email xác nhận'}
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setStep('form');
-                  setOtpCode('');
                 }}
                 className="font-semibold hover:underline"
                 style={{ color: 'var(--color-text-muted)' }}
@@ -307,7 +253,7 @@ export default function RegisterPage() {
                 Đổi email khác
               </button>
             </div>
-          </form>
+          </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -462,7 +408,7 @@ export default function RegisterPage() {
               className="ptit-btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm"
             >
               <UserPlus className="h-4 w-4" />
-              {submitting ? 'Đang gửi mã xác nhận...' : 'Đăng ký & Nhận mã OTP'}
+              {submitting ? 'Đang gửi email xác nhận...' : 'Đăng ký & Gửi email xác nhận'}
             </button>
           </form>
         )}
