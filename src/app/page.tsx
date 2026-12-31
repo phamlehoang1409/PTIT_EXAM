@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { listExams, listFaculties, listSubjects } from '@/lib/repository';
 import { SearchSuggest } from '@/components/SearchSuggest';
+import { HomeLeaderboard } from '@/components/HomeLeaderboard';
 import { APP_NAME, INSTITUTE_NAME } from '@/lib/constants';
 
 export const revalidate = 60;
@@ -60,7 +61,7 @@ export default async function HomePage() {
       )}
 
       {/* Search-First Hero Section */}
-      <section className="ptit-hero flex min-h-[calc(100vh-14rem)] items-center py-10 sm:py-16">
+      <section className="ptit-hero py-8 sm:py-12">
         <div className="animate-fade-up mx-auto w-full max-w-4xl px-4 text-center sm:px-6">
           <div className="mb-3 flex justify-center sm:mb-5">
             <div
@@ -173,6 +174,9 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Real-time Leaderboard on Homepage */}
+      <HomeLeaderboard />
     </div>
   );
 }

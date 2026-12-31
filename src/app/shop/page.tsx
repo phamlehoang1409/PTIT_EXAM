@@ -34,16 +34,6 @@ interface LeaderboardEntry {
   isMe?: boolean;
 }
 
-const PEER_STUDENTS: LeaderboardEntry[] = [
-  { id: 'p1', name: 'Nguyễn Minh Quân', major: 'CNTT', xp: 1480, streak: 21, badges: ['badge_vip', 'badge_pro'] },
-  { id: 'p2', name: 'Trần Thảo Vy', major: 'ATTT', xp: 1210, streak: 16, badges: ['badge_pro'] },
-  { id: 'p3', name: 'Lê Hoàng Nam', major: 'ĐTVT', xp: 940, streak: 12, badges: ['badge_pro'] },
-  { id: 'p4', name: 'Phạm Gia Huy', major: 'AI', xp: 760, streak: 9, badges: [] },
-  { id: 'p5', name: 'Đỗ Ngọc Anh', major: 'QTKD', xp: 520, streak: 7, badges: [] },
-  { id: 'p6', name: 'Vũ Đức Trọng', major: 'KHMT', xp: 340, streak: 5, badges: [] },
-  { id: 'p7', name: 'Hoàng Mai Linh', major: 'MKT', xp: 180, streak: 3, badges: [] },
-];
-
 const ITEM_ICON: Record<ShopItem['id'], React.ReactNode> = {
   streak_freeze: <Shield className="h-6 w-6 text-sky-500" />,
   double_xp: <Zap className="h-6 w-6 text-amber-500" />,
@@ -92,22 +82,30 @@ export default function ShopPage() {
   }, [xp]);
 
   const leaderboard = useMemo(() => {
-    const me: LeaderboardEntry = {
-      id: 'me',
-      name: user?.full_name || 'Bạn (Sinh viên PTIT)',
-      major: user?.student_id || 'PTIT',
-      xp,
-      streak,
-      badges: unlockedBadges,
-      isMe: true,
-    };
-    const base = isLiveBoard
-      ? serverBoard.some((e) => e.isMe)
-        ? serverBoard
-        : [...serverBoard, me]
-      : [...PEER_STUDENTS, me];
-    return [...base].sort((a, b) => b.xp - a.xp);
-  }, [isLiveBoard, serverBoard, user, xp, streak, unlockedBadges]);
+    const list = [...serverBoard];
+    if (user && !list.some((e) => e.isMe) && xp > 0) {
+      list.push({
+        id: user.id,
+        name: user.full_name,
+        major: user.student_id || 'PTIT',
+        xp,
+        streak,
+        badges: unlockedBadges,
+        isMe: true,
+      });
+    } else if (!user && list.length === 0 && xp > 0) {
+      list.push({
+        id: 'me',
+        name: 'Bạn (Chưa đăng nhập)',
+        major: 'PTIT',
+        xp,
+        streak,
+        badges: unlockedBadges,
+        isMe: true,
+      });
+    }
+    return list.sort((a, b) => b.xp - a.xp);
+  }, [serverBoard, user, xp, streak, unlockedBadges]);
 
   const myRank = leaderboard.findIndex((e) => e.isMe) + 1;
 
@@ -363,7 +361,12 @@ export default function ShopPage() {
           </div>
 
           <div className="divide-y" style={{ borderColor: 'var(--color-border)' }}>
-            {leaderboard.map((entry, idx) => {
+            {leaderboard.length === 0 ? (
+              <div className="px-5 py-10 text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
+                Chưa có dữ liệu xếp hạng. Hãy đăng nhập và học tập (tải tài liệu, thi thử, giải code AC) để ghi danh lên bảng xếp hạng thật!
+              </div>
+            ) : (
+            leaderboard.map((entry, idx) => {
               const entryLevel = getLevelFromXp(entry.xp);
               const medalColor =
                 idx === 0
@@ -423,7 +426,8 @@ export default function ShopPage() {
                   </div>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </div>
       )}
