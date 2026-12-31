@@ -355,3 +355,372 @@ export const MOCK_EXAMS: MockExamSet[] = [
     ],
   },
 ];
+
+export interface BankQuestion extends MockQuestion {
+  subjectCode: string;
+  subjectName: string;
+  facultyCode: string;
+}
+
+export const QUESTION_BANK: BankQuestion[] = [
+  ...MOCK_EXAMS[0].questions.map((q) => ({
+    ...q,
+    id: 100 + q.id,
+    subjectCode: 'INT1306',
+    subjectName: 'Cấu trúc dữ liệu và giải thuật',
+    facultyCode: 'CNTT',
+  })),
+  ...MOCK_EXAMS[1].questions.map((q) => ({
+    ...q,
+    id: 200 + q.id,
+    subjectCode: 'INT1313',
+    subjectName: 'Cơ sở dữ liệu',
+    facultyCode: 'CNTT',
+  })),
+  ...MOCK_EXAMS[2].questions.map((q) => ({
+    ...q,
+    id: 300 + q.id,
+    subjectCode: 'INT1336',
+    subjectName: 'Mạng máy tính',
+    facultyCode: 'MMT',
+  })),
+  ...MOCK_EXAMS[3].questions.map((q) => ({
+    ...q,
+    id: 400 + q.id,
+    subjectCode: 'INT1319',
+    subjectName: 'Hệ điều hành',
+    facultyCode: 'KHMT',
+  })),
+  {
+    id: 501,
+    subjectCode: 'INT1340',
+    subjectName: 'Nhập môn công nghệ phần mềm',
+    facultyCode: 'CNTT',
+    question: 'Biểu đồ UML nào thể hiện thứ tự tương tác theo thời gian giữa các đối tượng?',
+    options: ['Use Case Diagram', 'Class Diagram', 'Sequence Diagram', 'Deployment Diagram'],
+    correctIndex: 2,
+    explanation: 'Sequence Diagram (biểu đồ tuần tự) biểu diễn các thông điệp trao đổi theo trục thời gian.',
+  },
+  {
+    id: 502,
+    subjectCode: 'INT1340',
+    subjectName: 'Nhập môn công nghệ phần mềm',
+    facultyCode: 'CNTT',
+    question: 'Mô hình phát triển phần mềm Agile / Scrum chia quá trình làm việc thành các chu kỳ ngắn gọi là:',
+    options: ['Phase', 'Sprint', 'Milestone', 'Waterfall'],
+    correctIndex: 1,
+    explanation: 'Scrum tổ chức công việc theo các Sprint lặp lại (thường dài 1–4 tuần).',
+  },
+  {
+    id: 503,
+    subjectCode: 'INT1340',
+    subjectName: 'Nhập môn công nghệ phần mềm',
+    facultyCode: 'CNTT',
+    question: 'Kiểm thử hộp đen (Black-box Testing) tập trung kiểm tra yếu tố nào?',
+    options: ['Cấu trúc mã nguồn bên trong', 'Đầu vào và đầu ra theo yêu cầu chức năng', 'Tối ưu bộ nhớ CPU', 'Quy tắc đặt tên biến'],
+    correctIndex: 1,
+    explanation: 'Black-box Testing kiểm thử hành vi hệ thống dựa trên đặc tả chức năng mà không cần xem mã nguồn.',
+  },
+  {
+    id: 504,
+    subjectCode: 'INT1340',
+    subjectName: 'Nhập môn công nghệ phần mềm',
+    facultyCode: 'CNTT',
+    question: 'Tài liệu SRS trong quy trình công nghệ phần mềm viết tắt của cụm từ nào?',
+    options: ['System Recovery Script', 'Software Requirements Specification', 'Secure Routing Service', 'Source Review Sheet'],
+    correctIndex: 1,
+    explanation: 'SRS (Software Requirements Specification) là tài liệu đặc tả yêu cầu phần mềm.',
+  },
+  {
+    id: 601,
+    subjectCode: 'INT1332',
+    subjectName: 'Lập trình hướng đối tượng (OOP)',
+    facultyCode: 'CNTT',
+    question: '4 tính chất cơ bản của lập trình hướng đối tượng (OOP) gồm:',
+    options: [
+      'Đóng gói, Kế thừa, Đa hình, Trừu tượng',
+      'Đệ quy, Vòng lặp, Mảng, Con trỏ',
+      'Sắp xếp, Tìm kiếm, Băm, Đồ thị',
+      'Biên dịch, Liên kết, Nạp, Thực thi',
+    ],
+    correctIndex: 0,
+    explanation: '4 trụ cột của OOP là Encapsulation, Inheritance, Polymorphism và Abstraction.',
+  },
+  {
+    id: 602,
+    subjectCode: 'INT1332',
+    subjectName: 'Lập trình hướng đối tượng (OOP)',
+    facultyCode: 'CNTT',
+    question: 'Trong Java, từ khóa nào dùng để lớp con kế thừa một lớp cha?',
+    options: ['implements', 'extends', 'inherits', 'super'],
+    correctIndex: 1,
+    explanation: 'extends dùng cho kế thừa lớp; implements dùng khi triển khai interface.',
+  },
+  {
+    id: 603,
+    subjectCode: 'INT1332',
+    subjectName: 'Lập trình hướng đối tượng (OOP)',
+    facultyCode: 'CNTT',
+    question: 'Method Overriding (ghi đè phương thức) là biểu hiện của tính chất nào?',
+    options: ['Đóng gói', 'Đa hình động (Runtime Polymorphism)', 'Trừu tượng hóa dữ liệu', 'Biến toàn cục'],
+    correctIndex: 1,
+    explanation: 'Overriding cho phép lớp con định nghĩa lại hành vi của phương thức lớp cha tại thời điểm chạy.',
+  },
+  {
+    id: 701,
+    subjectCode: 'SEC1301',
+    subjectName: 'An toàn và bảo mật hệ thống thông tin',
+    facultyCode: 'ATTT',
+    question: 'Bộ ba nguyên lý bảo mật CIA trong An toàn thông tin gồm:',
+    options: [
+      'Confidentiality, Integrity, Availability',
+      'Control, Identity, Access',
+      'Cipher, Index, Audit',
+      'Cloud, Internet, Authentication',
+    ],
+    correctIndex: 0,
+    explanation: 'CIA Triad: Tính bí mật (Confidentiality), Tính toàn vẹn (Integrity), Tính sẵn sàng (Availability).',
+  },
+  {
+    id: 702,
+    subjectCode: 'SEC1301',
+    subjectName: 'An toàn và bảo mật hệ thống thông tin',
+    facultyCode: 'ATTT',
+    question: 'Thuật toán nào sau đây thuộc nhóm mã hóa khóa bất đối xứng (Public-Key)?',
+    options: ['AES', 'DES', 'RSA', '3DES'],
+    correctIndex: 2,
+    explanation: 'RSA dùng cặp khóa công khai/bí mật; AES, DES, 3DES là mã hóa đối xứng.',
+  },
+  {
+    id: 703,
+    subjectCode: 'SEC1301',
+    subjectName: 'An toàn và bảo mật hệ thống thông tin',
+    facultyCode: 'ATTT',
+    question: 'Tấn công chèn mã SQL độc hại vào ô nhập liệu để truy xuất trái phép CSDL gọi là:',
+    options: ['DDoS', 'SQL Injection', 'Phishing', 'ARP Spoofing'],
+    correctIndex: 1,
+    explanation: 'SQL Injection lợi dụng việc nối chuỗi truy vấn không tham số hóa; phòng chống bằng Prepared Statements.',
+  },
+  {
+    id: 801,
+    subjectCode: 'BAS1150',
+    subjectName: 'Triết học Mác - Lênin',
+    facultyCode: 'CB',
+    question: 'Vấn đề cơ bản của triết học là mối quan hệ giữa:',
+    options: ['Lý luận và thực tiễn', 'Tư duy và tồn tại (Ý thức và Vật chất)', 'Cá nhân và xã hội', 'Nội dung và hình thức'],
+    correctIndex: 1,
+    explanation: 'Theo Ph.Ăngghen, vấn đề cơ bản lớn của mọi triết học là mối quan hệ giữa tư duy và tồn tại.',
+  },
+  {
+    id: 802,
+    subjectCode: 'BAS1150',
+    subjectName: 'Triết học Mác - Lênin',
+    facultyCode: 'CB',
+    question: 'Phép biện chứng duy vật bao gồm mấy nguyên lý, mấy quy luật cơ bản và mấy cặp phạm trù?',
+    options: [
+      '2 nguyên lý, 3 quy luật, 6 cặp phạm trù',
+      '3 nguyên lý, 2 quy luật, 4 cặp phạm trù',
+      '2 nguyên lý, 4 quy luật, 5 cặp phạm trù',
+      '3 nguyên lý, 3 quy luật, 6 cặp phạm trù',
+    ],
+    correctIndex: 0,
+    explanation: 'Gồm 2 nguyên lý cơ bản, 3 quy luật cơ bản và 6 cặp phạm trù.',
+  },
+  {
+    id: 803,
+    subjectCode: 'BAS1150',
+    subjectName: 'Triết học Mác - Lênin',
+    facultyCode: 'CB',
+    question: 'Quy luật nào vạch ra nguồn gốc, động lực của sự vận động và phát triển?',
+    options: ['Quy luật lượng - chất', 'Quy luật thống nhất và đấu tranh của các mặt đối lập', 'Quy luật phủ định của phủ định', 'Quy luật giá trị'],
+    correctIndex: 1,
+    explanation: 'Quy luật mâu thuẫn (thống nhất và đấu tranh của các mặt đối lập) là hạt nhân, chỉ ra nguồn gốc động lực phát triển.',
+  },
+  {
+    id: 901,
+    subjectCode: 'BAS1106',
+    subjectName: 'Pháp luật đại cương',
+    facultyCode: 'CB',
+    question: 'Cơ quan quyền lực nhà nước cao nhất của nước CHXHCN Việt Nam là:',
+    options: ['Chính phủ', 'Quốc hội', 'Tòa án nhân dân tối cao', 'Chủ tịch nước'],
+    correctIndex: 1,
+    explanation: 'Theo Hiến pháp 2013, Quốc hội là cơ quan đại biểu cao nhất của Nhân dân, cơ quan quyền lực nhà nước cao nhất.',
+  },
+  {
+    id: 902,
+    subjectCode: 'BAS1106',
+    subjectName: 'Pháp luật đại cương',
+    facultyCode: 'CB',
+    question: 'Cấu trúc đầy đủ của một quy phạm pháp luật gồm 3 bộ phận là:',
+    options: ['Giả định, Quy định, Chế tài', 'Mở đầu, Nội dung, Kết luận', 'Chủ thể, Khách thể, Nội dung', 'Hành vi, Lỗi, Hậu quả'],
+    correctIndex: 0,
+    explanation: 'Quy phạm pháp luật điển hình gồm: Giả định, Quy định và Chế tài.',
+  },
+  {
+    id: 1001,
+    subjectCode: 'BAS1203',
+    subjectName: 'Giải tích 1',
+    facultyCode: 'CB',
+    question: 'Giá trị của giới hạn lim (x→0) của sin(x) / x bằng:',
+    options: ['0', '1', '∞', 'Không tồn tại'],
+    correctIndex: 1,
+    explanation: 'Đây là giới hạn cơ bản kinh điển: lim(x→0) sin(x)/x = 1.',
+  },
+  {
+    id: 1002,
+    subjectCode: 'BAS1203',
+    subjectName: 'Giải tích 1',
+    facultyCode: 'CB',
+    question: 'Đạo hàm của hàm số f(x) = ln(x) với x > 0 là:',
+    options: ['1/x', 'x', 'e^x', '1/x²'],
+    correctIndex: 0,
+    explanation: "(ln x)' = 1/x với mọi x > 0.",
+  },
+  {
+    id: 1101,
+    subjectCode: 'INT1358',
+    subjectName: 'Toán rời rạc 1',
+    facultyCode: 'CB',
+    question: 'Số lượng xâu nhị phân có độ dài n là:',
+    options: ['n²', '2^n', 'n!', '2n'],
+    correctIndex: 1,
+    explanation: 'Mỗi vị trí có 2 cách chọn (0 hoặc 1), n vị trí độc lập nên có 2^n xâu.',
+  },
+  {
+    id: 1102,
+    subjectCode: 'INT1358',
+    subjectName: 'Toán rời rạc 1',
+    facultyCode: 'CB',
+    question: 'Số hoán vị của n phần tử khác nhau là:',
+    options: ['2^n', 'n!', 'n(n-1)/2', 'C(n, 2)'],
+    correctIndex: 1,
+    explanation: 'Số hoán vị của n phần tử phân biệt là P_n = n!.',
+  },
+  {
+    id: 1201,
+    subjectCode: 'ELE1319',
+    subjectName: 'Điện tử số',
+    facultyCode: 'KTD',
+    question: 'Số thập phân 13 chuyển sang hệ nhị phân là:',
+    options: ['1011', '1101', '1110', '1001'],
+    correctIndex: 1,
+    explanation: '13 = 8 + 4 + 0 + 1 = (1101)_2.',
+  },
+  {
+    id: 1202,
+    subjectCode: 'ELE1319',
+    subjectName: 'Điện tử số',
+    facultyCode: 'KTD',
+    question: 'Cổng logic nào cho đầu ra bằng 1 CHỈ KHI cả hai đầu vào đều bằng 1?',
+    options: ['OR', 'AND', 'XOR', 'NAND'],
+    correctIndex: 1,
+    explanation: 'Cổng AND thực hiện phép nhân logic Y = A · B.',
+  },
+  {
+    id: 1301,
+    subjectCode: 'BSA1221',
+    subjectName: 'Nguyên lý kế toán',
+    facultyCode: 'KT',
+    question: 'Phương trình kế toán cơ bản luôn đúng là:',
+    options: [
+      'Tài sản = Nợ phải trả + Vốn chủ sở hữu',
+      'Tài sản = Doanh thu - Chi phí',
+      'Nợ phải trả = Tài sản + Vốn chủ sở hữu',
+      'Lợi nhuận = Tài sản - Nợ phải trả',
+    ],
+    correctIndex: 0,
+    explanation: 'Cân đối kế toán luôn bảo đảm: Tổng Tài sản = Tổng Nguồn vốn (Nợ phải trả + Vốn CSH).',
+  },
+  {
+    id: 1302,
+    subjectCode: 'MKT1301',
+    subjectName: 'Nguyên lý Marketing',
+    facultyCode: 'MKT',
+    question: 'Mô hình Marketing Mix 4P cơ bản bao gồm:',
+    options: [
+      'Product, Price, Place, Promotion',
+      'People, Process, Profit, Plan',
+      'Price, Profit, Public, Partner',
+      'Product, Plan, Position, People',
+    ],
+    correctIndex: 0,
+    explanation: '4P gồm: Sản phẩm (Product), Giá cả (Price), Phân phối (Place) và Xúc tiến (Promotion).',
+  },
+  {
+    id: 1303,
+    subjectCode: 'BSA1301',
+    subjectName: 'Quản trị học',
+    facultyCode: 'QTKD',
+    question: '4 chức năng cơ bản của quản trị theo thứ tự logic gồm:',
+    options: [
+      'Hoạch định, Tổ chức, Lãnh đạo, Kiểm tra',
+      'Tuyển dụng, Bán hàng, Kế toán, Marketing',
+      'Sản xuất, Vận chuyển, Lưu kho, Thanh toán',
+      'Phân tích, Thiết kế, Lập trình, Kiểm thử',
+    ],
+    correctIndex: 0,
+    explanation: '4 chức năng quản trị kinh điển (POLC): Planning, Organizing, Leading, Controlling.',
+  },
+  {
+    id: 1304,
+    subjectCode: 'INT1341',
+    subjectName: 'Nhập môn Trí tuệ nhân tạo',
+    facultyCode: 'AI',
+    question: 'Bài toán dự đoán giá nhà (giá trị liên tục) thuộc nhóm học máy nào?',
+    options: ['Phân loại (Classification)', 'Hồi quy (Regression)', 'Phân cụm (Clustering)', 'Luật kết hợp'],
+    correctIndex: 1,
+    explanation: 'Dự đoán đầu ra số thực liên tục thuộc bài toán Hồi quy (Regression) trong học có giám sát.',
+  },
+  {
+    id: 1305,
+    subjectCode: 'INT1341',
+    subjectName: 'Nhập môn Trí tuệ nhân tạo',
+    facultyCode: 'AI',
+    question: 'Thuật toán tìm kiếm có thông tin (Heuristic Search) đảm bảo tìm đường ngắn nhất khi heuristic chấp nhận được là:',
+    options: ['DFS', 'BFS', 'A* (A-star)', 'Hill Climbing'],
+    correctIndex: 2,
+    explanation: 'A* tối ưu khi hàm ước lượng h(n) không vượt quá chi phí thực tế (admissible).',
+  },
+];
+
+export const BANK_SUBJECTS = Array.from(
+  new Map(
+    QUESTION_BANK.map((q) => [
+      q.subjectCode,
+      {
+        subjectCode: q.subjectCode,
+        subjectName: q.subjectName,
+        facultyCode: q.facultyCode,
+        count: QUESTION_BANK.filter((x) => x.subjectCode === q.subjectCode).length,
+      },
+    ])
+  ).values()
+);
+
+export function generateRandomQuiz(selectedSubjectCodes: string[], desiredCount: number): BankQuestion[] {
+  const pool = QUESTION_BANK.filter((q) => selectedSubjectCodes.includes(q.subjectCode));
+  const shuffled = [...pool];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const picked = shuffled.slice(0, Math.min(desiredCount, shuffled.length));
+
+  return picked.map((q, idx) => {
+    const tagged = q.options.map((text, optIdx) => ({
+      text,
+      isCorrect: optIdx === q.correctIndex,
+    }));
+    for (let i = tagged.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+    }
+    const newCorrect = tagged.findIndex((t) => t.isCorrect) as 0 | 1 | 2 | 3;
+    return {
+      ...q,
+      id: idx + 1,
+      options: [tagged[0].text, tagged[1].text, tagged[2].text, tagged[3].text],
+      correctIndex: newCorrect,
+    };
+  });
+}

@@ -12,8 +12,10 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
+  BANK_SUBJECTS,
   CODING_PROBLEMS,
-  MOCK_EXAMS,
+  generateRandomQuiz,
+  type BankQuestion,
   type JudgeLanguage,
 } from '@/lib/practice-data';
 
@@ -84,24 +86,47 @@ export default function PracticePage() {
     }
   };
 
-  // --- MOCK QUIZ STATE (REAL EXAM ROOM) ---
-  const [selectedExamId, setSelectedExamId] = useState(MOCK_EXAMS[0].id);
+  // --- MOCK QUIZ STATE (PICK MAJOR + SUBJECT CHECKBOXES + RANDOM EXAM ROOM) ---
+  const [selectedFacultyFilter, setSelectedFacultyFilter] = useState<string>('ALL');
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>(['INT1306']);
+  const [desiredCount, setDesiredCount] = useState<number>(10);
+  const [generatedQuestions, setGeneratedQuestions] = useState<BankQuestion[]>([]);
   const [quizStarted, setQuizStarted] = useState(false);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(MOCK_EXAMS[0].durationMinutes * 60);
+  const [secondsLeft, setSecondsLeft] = useState(600);
 
-  const mockExam = MOCK_EXAMS.find((m) => m.id === selectedExamId) ?? MOCK_EXAMS[0];
-  const answeredCount = mockExam.questions.filter((q) => answers[q.id] !== undefined).length;
-  const remainingCount = mockExam.questions.length - answeredCount;
-  const allAnswered = remainingCount === 0;
+  const facultyOptions = Array.from(new Set(BANK_SUBJECTS.map((s) => s.facultyCode)));
+  const visibleBankSubjects =
+    selectedFacultyFilter === 'ALL'
+      ? BANK_SUBJECTS
+      : BANK_SUBJECTS.filter((s) => s.facultyCode === selectedFacultyFilter);
 
-  useEffect(() => {
-    setQuizStarted(false);
+  const totalPoolCount = BANK_SUBJECTS.filter((s) => selectedSubjects.includes(s.subjectCode)).reduce(
+    (sum, s) => sum + s.count,
+    0
+  );
+
+  const toggleSubjectCode = (code: string) => {
+    setSelectedSubjects((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
+    );
+  };
+
+  const handleStartRandomExam = () => {
+    if (selectedSubjects.length === 0) return;
+    const quiz = generateRandomQuiz(selectedSubjects, desiredCount);
+    if (quiz.length === 0) return;
+    setGeneratedQuestions(quiz);
     setAnswers({});
     setSubmittedQuiz(false);
-    setSecondsLeft(mockExam.durationMinutes * 60);
-  }, [mockExam]);
+    setSecondsLeft(Math.max(5, quiz.length * 2) * 60);
+    setQuizStarted(true);
+  };
+
+  const answeredCount = generatedQuestions.filter((q) => answers[q.id] !== undefined).length;
+  const remainingCount = generatedQuestions.length - answeredCount;
+  const allAnswered = generatedQuestions.length > 0 && remainingCount === 0;
 
   useEffect(() => {
     if (mode !== 'quiz' || !quizStarted || submittedQuiz) return;
@@ -123,10 +148,13 @@ export default function PracticePage() {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  const correctCount = mockExam.questions.filter(
+  const correctCount = generatedQuestions.filter(
     (q) => answers[q.id] === q.correctIndex
   ).length;
-  const score10 = ((correctCount / mockExam.questions.length) * 10).toFixed(2);
+  const score10 =
+    generatedQuestions.length > 0
+      ? ((correctCount / generatedQuestions.length) * 10).toFixed(2)
+      : '0.00';
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -401,145 +429,235 @@ export default function PracticePage() {
         </div>
       )}
 
-      {/* MODE: MOCK QUIZ — REAL EXAM ROOM */}
+      {/* MODE: MOCK QUIZ — PICK MAJOR + SUBJECT CHECKBOXES + RANDOM EXAM ROOM */}
       {mode === 'quiz' && (
         <div className="space-y-6">
-          <div className="ptit-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
-            <select
-              value={selectedExamId}
-              disabled={quizStarted && !submittedQuiz}
-              onChange={(e) => setSelectedExamId(e.target.value)}
-              className="ptit-input flex-1 text-sm font-bold disabled:opacity-60 sm:max-w-lg"
-            >
-              {MOCK_EXAMS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  [{m.subjectCode}] {m.title}
-                </option>
-              ))}
-            </select>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              {quizStarted && (
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-bold ${
-                    !submittedQuiz && secondsLeft <= 120 ? 'animate-pulse badge-rejected' : ''
-                  }`}
-                  style={
-                    submittedQuiz || secondsLeft > 120
-                      ? {
-                          borderColor: 'var(--color-primary-border)',
-                          backgroundColor: 'var(--color-primary-soft)',
-                          color: 'var(--color-primary)',
-                        }
-                      : undefined
-                  }
-                >
-                  <Clock className="h-4 w-4" />
-                  {formatTime(secondsLeft)}
-                </span>
-              )}
-              {quizStarted && !submittedQuiz && (
-                <span
-                  className="rounded-full border px-3 py-1.5 text-xs font-bold"
+          {!quizStarted ? (
+            <div className="ptit-card mx-auto max-w-4xl space-y-6 rounded-2xl p-6 sm:p-8">
+              <div className="text-center">
+                <div
+                  className="mx-auto mb-2 inline-flex rounded-full px-3 py-1 text-xs font-bold"
                   style={{
-                    borderColor: allAnswered ? 'var(--color-success-border)' : 'var(--color-border-strong)',
-                    backgroundColor: allAnswered ? 'var(--color-success-bg)' : 'var(--color-surface-muted)',
-                    color: allAnswered ? 'var(--color-success-text)' : 'var(--color-text-secondary)',
+                    backgroundColor: 'var(--color-primary-soft)',
+                    color: 'var(--color-primary)',
+                    border: '1px solid var(--color-primary-border)',
                   }}
                 >
-                  Đã làm {answeredCount}/{mockExam.questions.length}
-                </span>
-              )}
-              {(submittedQuiz || quizStarted) && (
+                  PHÒNG THI THỬ NGẪU NHIÊN PTIT
+                </div>
+                <h2 className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
+                  Chọn ngành &amp; tích môn học để tự động tạo đề
+                </h2>
+                <p className="mt-1 text-sm" style={{ color: 'var(--color-text-muted)' }}>
+                  Hệ thống tự động xáo trộn câu hỏi và đáp án A/B/C/D chuẩn phòng thi thật.
+                </p>
+              </div>
+
+              {/* Filter by major/faculty */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold" style={{ color: 'var(--color-text-secondary)' }}>
+                    Lọc theo ngành:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedFacultyFilter('ALL')}
+                    className="rounded-full border px-3 py-1 text-xs font-bold"
+                    style={{
+                      backgroundColor:
+                        selectedFacultyFilter === 'ALL' ? 'var(--color-primary)' : 'var(--color-surface)',
+                      borderColor:
+                        selectedFacultyFilter === 'ALL' ? 'var(--color-primary)' : 'var(--color-border-strong)',
+                      color: selectedFacultyFilter === 'ALL' ? '#FFFFFF' : 'var(--color-text)',
+                    }}
+                  >
+                    Tất cả ngành
+                  </button>
+                  {facultyOptions.map((fc) => (
+                    <button
+                      key={fc}
+                      type="button"
+                      onClick={() => setSelectedFacultyFilter(fc)}
+                      className="rounded-full border px-3 py-1 text-xs font-bold"
+                      style={{
+                        backgroundColor:
+                          selectedFacultyFilter === fc ? 'var(--color-primary)' : 'var(--color-surface)',
+                        borderColor:
+                          selectedFacultyFilter === fc ? 'var(--color-primary)' : 'var(--color-border-strong)',
+                        color: selectedFacultyFilter === fc ? '#FFFFFF' : 'var(--color-text)',
+                      }}
+                    >
+                      {fc}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedSubjects(visibleBankSubjects.map((s) => s.subjectCode))
+                    }
+                    className="font-bold hover:underline"
+                    style={{ color: 'var(--color-primary)' }}
+                  >
+                    Chọn tất cả
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSubjects([])}
+                    className="font-semibold hover:underline"
+                    style={{ color: 'var(--color-text-muted)' }}
+                  >
+                    Bỏ chọn
+                  </button>
+                </div>
+              </div>
+
+              {/* Subject checkboxes */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleBankSubjects.map((subj) => {
+                  const checked = selectedSubjects.includes(subj.subjectCode);
+                  return (
+                    <label
+                      key={subj.subjectCode}
+                      className="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors"
+                      style={{
+                        backgroundColor: checked ? 'var(--color-primary-soft)' : 'var(--color-bg)',
+                        borderColor: checked ? 'var(--color-primary)' : 'var(--color-border)',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleSubjectCode(subj.subjectCode)}
+                        className="mt-1 h-4 w-4 shrink-0 accent-[#C8102E]"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--color-primary)' }}>
+                          <span>{subj.subjectCode}</span>
+                          <span style={{ color: 'var(--color-text-muted)' }}>• {subj.facultyCode}</span>
+                        </div>
+                        <div className="text-sm font-bold leading-snug" style={{ color: 'var(--color-text)' }}>
+                          {subj.subjectName}
+                        </div>
+                        <div className="mt-0.5 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+                          {subj.count} câu trong ngân hàng
+                        </div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+
+              {/* Count + Start */}
+              <div
+                className="flex flex-wrap items-center justify-between gap-4 border-t pt-5"
+                style={{ borderColor: 'var(--color-border)' }}
+              >
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <span className="font-bold" style={{ color: 'var(--color-text)' }}>
+                    Số câu random:
+                  </span>
+                  <select
+                    value={desiredCount}
+                    onChange={(e) => setDesiredCount(Number(e.target.value))}
+                    className="ptit-input py-1.5 text-sm font-bold"
+                  >
+                    {[5, 10, 15, 20, 30].map((n) => (
+                      <option key={n} value={n}>
+                        {n} câu ({Math.max(5, n * 2)} phút)
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                    (Khả dụng: <strong>{totalPoolCount}</strong> câu từ {selectedSubjects.length} môn đã tích)
+                  </span>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => {
-                    if (
-                      quizStarted &&
-                      !submittedQuiz &&
-                      !confirm('Bạn đang trong giờ làm bài. Bạn chắc chắn muốn hủy và làm lại?')
-                    ) {
-                      return;
-                    }
-                    setQuizStarted(false);
-                    setAnswers({});
-                    setSubmittedQuiz(false);
-                    setSecondsLeft(mockExam.durationMinutes * 60);
-                  }}
-                  className="ptit-btn-secondary px-3.5 py-1.5 text-xs"
+                  disabled={totalPoolCount === 0}
+                  onClick={handleStartRandomExam}
+                  className="ptit-btn-primary inline-flex items-center gap-2 px-7 py-3 text-sm"
                 >
-                  {submittedQuiz ? 'Làm đề mới' : 'Thoát phòng thi'}
+                  <Play className="h-4 w-4" />
+                  Tạo đề ngẫu nhiên &amp; Bắt đầu thi
                 </button>
-              )}
-            </div>
-          </div>
-
-          {!quizStarted ? (
-            <div className="ptit-card mx-auto max-w-2xl rounded-2xl p-8 text-center">
-              <div
-                className="mx-auto mb-3 inline-flex rounded-full px-3 py-1 text-xs font-bold"
-                style={{
-                  backgroundColor: 'var(--color-primary-soft)',
-                  color: 'var(--color-primary)',
-                  border: '1px solid var(--color-primary-border)',
-                }}
-              >
-                PHÒNG THI THỬ PTIT — {mockExam.subjectCode}
               </div>
-              <h2 className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
-                {mockExam.title}
-              </h2>
-              <div className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-3 text-sm">
-                <div className="rounded-xl border p-3" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
-                  <div className="text-lg font-bold" style={{ color: 'var(--color-primary)' }}>
-                    {mockExam.questions.length}
-                  </div>
-                  <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Số câu</div>
-                </div>
-                <div className="rounded-xl border p-3" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
-                  <div className="text-lg font-bold" style={{ color: 'var(--color-primary)' }}>
-                    {mockExam.durationMinutes}p
-                  </div>
-                  <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Thời gian</div>
-                </div>
-                <div className="rounded-xl border p-3" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
-                  <div className="text-lg font-bold" style={{ color: 'var(--color-primary)' }}>
-                    10.0
-                  </div>
-                  <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Thang điểm</div>
-                </div>
-              </div>
-              <ul
-                className="mx-auto mt-5 max-w-md space-y-1.5 text-left text-xs leading-relaxed"
-                style={{ color: 'var(--color-text-secondary)' }}
-              >
-                <li>• Đồng hồ đếm ngược ngay khi bấm <strong>Bắt đầu làm bài</strong>.</li>
-                <li>• <strong>Bắt buộc trả lời đủ {mockExam.questions.length}/{mockExam.questions.length} câu</strong> mới được bấm nộp bài.</li>
-                <li>• Khi hết giờ (<strong>00:00</strong>), hệ thống tự động thu bài và chấm điểm.</li>
-                <li>• Đáp án đúng &amp; giải thích chi tiết chỉ hiển thị ở cuối sau khi nộp bài.</li>
-              </ul>
-              <button
-                type="button"
-                onClick={() => {
-                  setAnswers({});
-                  setSubmittedQuiz(false);
-                  setSecondsLeft(mockExam.durationMinutes * 60);
-                  setQuizStarted(true);
-                }}
-                className="ptit-btn-primary mt-6 inline-flex items-center gap-2 px-8 py-3 text-base"
-              >
-                <Play className="h-5 w-5" />
-                Bắt đầu làm bài
-              </button>
             </div>
           ) : (
             <>
-              {/* Quick question navigator */}
+              {/* Exam Room Top Bar */}
+              <div className="ptit-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+                <div className="text-sm font-bold" style={{ color: 'var(--color-text)' }}>
+                  Đề thi ngẫu nhiên • {generatedQuestions.length} câu ({selectedSubjects.join(', ')})
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-bold ${
+                      !submittedQuiz && secondsLeft <= 120 ? 'animate-pulse badge-rejected' : ''
+                    }`}
+                    style={
+                      submittedQuiz || secondsLeft > 120
+                        ? {
+                            borderColor: 'var(--color-primary-border)',
+                            backgroundColor: 'var(--color-primary-soft)',
+                            color: 'var(--color-primary)',
+                          }
+                        : undefined
+                    }
+                  >
+                    <Clock className="h-4 w-4" />
+                    {formatTime(secondsLeft)}
+                  </span>
+
+                  {!submittedQuiz && (
+                    <span
+                      className="rounded-full border px-3 py-1.5 text-xs font-bold"
+                      style={{
+                        borderColor: allAnswered
+                          ? 'var(--color-success-border)'
+                          : 'var(--color-border-strong)',
+                        backgroundColor: allAnswered
+                          ? 'var(--color-success-bg)'
+                          : 'var(--color-surface-muted)',
+                        color: allAnswered
+                          ? 'var(--color-success-text)'
+                          : 'var(--color-text-secondary)',
+                      }}
+                    >
+                      Đã làm {answeredCount}/{generatedQuestions.length}
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (
+                        !submittedQuiz &&
+                        !confirm('Bạn đang trong giờ làm bài. Bạn chắc chắn muốn thoát phòng thi?')
+                      ) {
+                        return;
+                      }
+                      setQuizStarted(false);
+                      setAnswers({});
+                      setSubmittedQuiz(false);
+                    }}
+                    className="ptit-btn-secondary px-3.5 py-1.5 text-xs"
+                  >
+                    {submittedQuiz ? 'Tạo đề mới' : 'Thoát phòng thi'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Question palette */}
               <div className="ptit-card flex flex-wrap items-center gap-2 rounded-2xl p-4">
                 <span className="mr-1 text-xs font-bold" style={{ color: 'var(--color-text-muted)' }}>
                   Phiếu trả lời:
                 </span>
-                {mockExam.questions.map((q, idx) => {
+                {generatedQuestions.map((q, idx) => {
                   const isDone = answers[q.id] !== undefined;
                   const isRight = submittedQuiz && answers[q.id] === q.correctIndex;
                   const isWrong = submittedQuiz && answers[q.id] !== q.correctIndex;
@@ -554,7 +672,9 @@ export default function PracticePage() {
                         !submittedQuiz
                           ? {
                               backgroundColor: isDone ? 'var(--color-primary)' : 'var(--color-bg)',
-                              borderColor: isDone ? 'var(--color-primary)' : 'var(--color-border-strong)',
+                              borderColor: isDone
+                                ? 'var(--color-primary)'
+                                : 'var(--color-border-strong)',
                               color: isDone ? '#FFFFFF' : 'var(--color-text)',
                             }
                           : undefined
@@ -566,8 +686,9 @@ export default function PracticePage() {
                 })}
               </div>
 
+              {/* Questions */}
               <div className="space-y-4">
-                {mockExam.questions.map((q, idx) => {
+                {generatedQuestions.map((q, idx) => {
                   const chosen = answers[q.id];
                   return (
                     <div
@@ -575,6 +696,9 @@ export default function PracticePage() {
                       key={q.id}
                       className="ptit-card scroll-mt-24 rounded-2xl p-5"
                     >
+                      <div className="mb-1.5 text-[11px] font-bold" style={{ color: 'var(--color-primary)' }}>
+                        {q.subjectCode} — {q.subjectName}
+                      </div>
                       <h3 className="text-base font-bold" style={{ color: 'var(--color-text)' }}>
                         Câu {idx + 1}: {q.question}
                       </h3>
@@ -639,23 +763,26 @@ export default function PracticePage() {
                     </p>
                   ) : (
                     <p className="text-xs font-semibold" style={{ color: 'var(--color-success-text)' }}>
-                      Bạn đã trả lời đủ {mockExam.questions.length}/{mockExam.questions.length} câu — sẵn sàng nộp bài!
+                      Bạn đã trả lời đủ {generatedQuestions.length}/{generatedQuestions.length} câu — sẵn sàng nộp bài!
                     </p>
                   )}
                 </div>
               ) : (
                 <section className="ptit-card rounded-2xl p-6">
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-4" style={{ borderColor: 'var(--color-border)' }}>
+                  <div
+                    className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-4"
+                    style={{ borderColor: 'var(--color-border)' }}
+                  >
                     <h2 className="text-2xl font-bold" style={{ color: 'var(--color-primary)' }}>
                       Kết quả &amp; Đáp án chi tiết
                     </h2>
                     <div className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
-                      Điểm: <span style={{ color: 'var(--color-primary)' }}>{score10}/10</span> ({correctCount}/{mockExam.questions.length} câu đúng)
+                      Điểm: <span style={{ color: 'var(--color-primary)' }}>{score10}/10</span> ({correctCount}/{generatedQuestions.length} câu đúng)
                     </div>
                   </div>
 
                   <div className="space-y-3">
-                    {mockExam.questions.map((q, idx) => {
+                    {generatedQuestions.map((q, idx) => {
                       const isRight = answers[q.id] === q.correctIndex;
                       return (
                         <div
@@ -673,14 +800,17 @@ export default function PracticePage() {
                               <XCircle className="h-4 w-4 text-red-500" />
                             )}
                             <span>
-                              Câu {idx + 1}: Đáp án đúng là{' '}
+                              Câu {idx + 1} [{q.subjectCode}]: Đáp án đúng là{' '}
                               <strong style={{ color: 'var(--color-primary)' }}>
                                 {String.fromCharCode(65 + q.correctIndex)}
-                              </strong>
-                              {' '}({q.options[q.correctIndex]})
+                              </strong>{' '}
+                              ({q.options[q.correctIndex]})
                             </span>
                           </div>
-                          <p className="mt-1.5 pl-6 text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+                          <p
+                            className="mt-1.5 pl-6 text-xs leading-relaxed"
+                            style={{ color: 'var(--color-text-secondary)' }}
+                          >
                             <strong>Giải thích:</strong> {q.explanation}
                           </p>
                         </div>
