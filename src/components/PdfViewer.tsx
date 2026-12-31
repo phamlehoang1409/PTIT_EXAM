@@ -34,6 +34,16 @@ function getPreviewUrl(rawUrl: string): {
 } {
   const lower = rawUrl.toLowerCase();
 
+  // Google Drive folder links cannot be embedded inside an iframe (403)
+  if (lower.includes('drive.google.com/drive/folders/')) {
+    return {
+      url: rawUrl,
+      downloadUrl: rawUrl,
+      kind: 'external',
+      hostLabel: 'Google Drive',
+    };
+  }
+
   // Google Drive direct preview
   if (lower.includes('drive.google.com/file/d/')) {
     const match = rawUrl.match(/\/file\/d\/([^/]+)/);
