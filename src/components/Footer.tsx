@@ -55,6 +55,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/feedback" className="hover:underline">
+                  Đóng góp ý kiến
+                </Link>
+              </li>
+              <li>
                 <Link href="/favorites" className="hover:underline">
                   Đề thi yêu thích
                 </Link>

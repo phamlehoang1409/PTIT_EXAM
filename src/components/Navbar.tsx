@@ -390,6 +390,15 @@ export function Navbar() {
               <Flame className="h-4 w-4 text-orange-500" />
               Cửa hàng Xu &amp; Đua top
             </Link>
+            <Link
+              href="/feedback"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center gap-2 rounded-md px-3 py-2.5 text-base font-semibold"
+              style={{ color: 'var(--color-text)' }}
+            >
+              <BookOpen className="h-4 w-4" style={{ color: 'var(--color-primary)' }} />
+              Đóng góp ý kiến
+            </Link>
             {user?.role === 'admin' && (
               <Link
                 href="/admin"
