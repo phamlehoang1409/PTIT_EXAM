@@ -5,6 +5,9 @@ const ALLOWED_RAW_PREFIXES = [
   'https://raw.githubusercontent.com/khoivux/DocsPTIT/',
   'https://raw.githubusercontent.com/0xl4p/Giao-Trinh-PTIT/',
   'https://raw.githubusercontent.com/nvbangg/PTIT-Docs/',
+  'https://raw.githubusercontent.com/ToiGhetPTIT/awesome-ptit/',
+  'https://raw.githubusercontent.com/NgTienHungg/PTIT-Source/',
+  'https://raw.githubusercontent.com/NguyenHoangHaiD21PTIT/INT1332_LAP_TRINH_HUONG_DOI_TUONG_HK20231/',
 ] as const;
 
 export async function GET(req: NextRequest) {
