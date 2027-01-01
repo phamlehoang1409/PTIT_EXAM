@@ -9,7 +9,10 @@ export async function GET(req: NextRequest) {
     const faculty_id = searchParams.get('faculty_id') || undefined;
     const q = searchParams.get('q') || undefined;
     const data = await listSubjects({ faculty_id, q });
-    return NextResponse.json({ data });
+    return NextResponse.json(
+      { data },
+      { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }
+    );
   } catch (err) {
     const msg =
       err instanceof Error

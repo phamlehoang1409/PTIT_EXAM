@@ -6,7 +6,10 @@ import { facultySchema } from '@/lib/validation';
 export async function GET() {
   try {
     const data = await listFaculties();
-    return NextResponse.json({ data });
+    return NextResponse.json(
+      { data },
+      { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }
+    );
   } catch (err) {
     const msg =
       err instanceof Error

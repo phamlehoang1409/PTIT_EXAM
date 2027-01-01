@@ -75,7 +75,7 @@ function ExamsBrowserContent() {
       params.set('page', String(page));
       params.set('limit', '9');
 
-      const res = await fetch(`/api/exams?${params.toString()}`, { cache: 'no-store' });
+      const res = await fetch(`/api/exams?${params.toString()}`);
       if (res.ok) {
         const json = await res.json();
         setExams(json.data ?? []);

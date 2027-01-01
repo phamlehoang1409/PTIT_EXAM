@@ -68,7 +68,14 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({ leaderboard, me, synced: true });
+    return NextResponse.json(
+      { leaderboard, me, synced: true },
+      {
+        headers: !currentUser
+          ? { 'Cache-Control': 'public, s-maxage=20, stale-while-revalidate=60' }
+          : undefined,
+      }
+    );
   } catch {
     return NextResponse.json({ leaderboard: [], me: null, synced: false });
   }

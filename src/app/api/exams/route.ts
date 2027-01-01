@@ -38,7 +38,16 @@ export async function GET(req: NextRequest) {
       viewer
     );
 
-    return NextResponse.json(result);
+    const isPublicRead =
+      !viewer &&
+      q.favorites_only !== 'true' &&
+      (!q.approval_status || q.approval_status === 'approved');
+
+    return NextResponse.json(result, {
+      headers: isPublicRead
+        ? { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' }
+        : undefined,
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Không thể tải danh sách đề thi.' },
