@@ -1,6 +1,5 @@
 -- =====================================================================
--- PTIT Exam Hub — 124 Tài liệu & Đề thi mới từ GitHub PTIT
--- Nguồn: ToiGhetPTIT/awesome-ptit, NgTienHungg/PTIT-Source, OOP D21
+-- PTIT Exam Hub - 124 Tai lieu & De thi moi tu GitHub PTIT
 -- =====================================================================
 
 INSERT INTO public.exams (title, subject_id, academic_year, semester, exam_type, file_url, storage_provider, uploaded_by, approval_status, download_count)
