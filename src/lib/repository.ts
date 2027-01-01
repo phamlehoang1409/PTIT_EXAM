@@ -869,26 +869,52 @@ export async function updateUserAdmin(
 // STATS (Admin Dashboard & Public Summary)
 // ============================================================
 export async function getDashboardStats(): Promise<DashboardStats> {
-  const [faculties, subjects, users, allExamsRes] = await Promise.all([
+  const [faculties, subjects, users, recentPendingRes] = await Promise.all([
     listFaculties(),
     listSubjects(),
     listUsers(),
-    listExams({ approval_status: 'all', limit: 100, page: 1 }, { id: 'system', role: 'admin' } as User),
+    listExams({ approval_status: 'pending', limit: 5, page: 1 }, { id: 'system', role: 'admin' } as User),
   ]);
 
-  const allExams = allExamsRes.data;
-  const approvedExams = allExams.filter((e) => e.approval_status === 'approved');
-  const pendingExams = allExams.filter((e) => e.approval_status === 'pending');
-  const rejectedExams = allExams.filter((e) => e.approval_status === 'rejected');
-  const totalDownloads = approvedExams.reduce((sum, e) => sum + e.download_count, 0);
+  let lightExams: Array<{
+    id: string;
+    approval_status: ApprovalStatus;
+    download_count: number;
+    exam_type: ExamType;
+    subject_id: string;
+  }> = [];
+
+  if (!isSupabaseConfigured()) {
+    const allRes = await listExams(
+      { approval_status: 'all', limit: 5000, page: 1 },
+      { id: 'system', role: 'admin' } as User
+    );
+    lightExams = allRes.data;
+  } else {
+    const supabase = await getSupabaseDataClient();
+    const { data, error } = await supabase
+      .from('exams')
+      .select('id, approval_status, download_count, exam_type, subject_id')
+      .range(0, 4999);
+    if (error) {
+      throw new Error(error.message);
+    }
+    lightExams = (data ?? []) as typeof lightExams;
+  }
+
+  const subjectFacultyMap = new Map(subjects.map((s) => [s.id, s.faculty_id]));
+  const approvedExams = lightExams.filter((e) => e.approval_status === 'approved');
+  const pendingCount = lightExams.filter((e) => e.approval_status === 'pending').length;
+  const rejectedCount = lightExams.filter((e) => e.approval_status === 'rejected').length;
+  const totalDownloads = approvedExams.reduce((sum, e) => sum + Number(e.download_count || 0), 0);
 
   const examsByFaculty = faculties.map((f) => {
-    const fExams = approvedExams.filter((e) => e.subject?.faculty_id === f.id);
+    const fExams = approvedExams.filter((e) => subjectFacultyMap.get(e.subject_id) === f.id);
     return {
       faculty_code: f.code,
       faculty_name: f.name,
       count: fExams.length,
-      downloads: fExams.reduce((sum, e) => sum + e.download_count, 0),
+      downloads: fExams.reduce((sum, e) => sum + Number(e.download_count || 0), 0),
     };
   });
 
@@ -905,17 +931,17 @@ export async function getDashboardStats(): Promise<DashboardStats> {
         subject_code: s.subject_code,
         name: s.name,
         exam_count: sExams.length,
-        download_count: sExams.reduce((sum, e) => sum + e.download_count, 0),
+        download_count: sExams.reduce((sum, e) => sum + Number(e.download_count || 0), 0),
       };
     })
     .sort((a, b) => b.download_count - a.download_count)
     .slice(0, 6);
 
   return {
-    totalExams: allExams.length,
+    totalExams: lightExams.length,
     approvedExams: approvedExams.length,
-    pendingExams: pendingExams.length,
-    rejectedExams: rejectedExams.length,
+    pendingExams: pendingCount,
+    rejectedExams: rejectedCount,
     totalSubjects: subjects.length,
     totalFaculties: faculties.length,
     totalUsers: users.length,
@@ -923,6 +949,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     examsByFaculty,
     examsByType,
     topSubjects,
-    recentPendingExams: pendingExams.slice(0, 5),
+    recentPendingExams: recentPendingRes.data,
   };
 }
