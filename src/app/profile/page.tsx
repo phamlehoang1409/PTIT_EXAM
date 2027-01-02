@@ -190,8 +190,10 @@ export default function ProfilePage() {
           quizzes.length > 0
             ? (quizzes.reduce((s, q) => s + q.score10, 0) / quizzes.length).toFixed(2)
             : null;
-        const acCount = judges.filter((j) => j.verdict === 'AC').length;
-        const acRate = judges.length > 0 ? Math.round((acCount / judges.length) * 100) : null;
+        const bestQuiz =
+          quizzes.length > 0
+            ? Math.max(...quizzes.map((q) => q.score10)).toFixed(1)
+            : null;
 
         // Find weakest subject from quizzes (< 6.5)
         const subjectMap: Record<string, { sum: number; cnt: number }> = {};
@@ -244,10 +246,10 @@ export default function ProfilePage() {
               </div>
               <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--color-surface-muted)' }}>
                 <div className="text-lg font-bold text-emerald-500">
-                  {acRate !== null ? `${acRate}%` : '—'}
+                  {bestQuiz ?? '—'}
                 </div>
                 <div className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
-                  Tỉ lệ Code AC
+                  Điểm cao nhất
                 </div>
               </div>
             </div>

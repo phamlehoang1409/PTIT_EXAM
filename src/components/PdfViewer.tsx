@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, ExternalLink, FileText, Globe, X } from 'lucide-react';
 
 interface PdfViewerProps {
@@ -120,9 +120,20 @@ export function PdfViewer({
   const isGitHubRawPdf =
     currentRaw.toLowerCase().endsWith('.pdf') &&
     ALLOWED_PROXY_PREFIXES.some((prefix) => currentRaw.startsWith(prefix));
+
+  // Mobile browsers render native PDF iframes zoomed out in a tiny left strip;
+  // default to Google Docs Web Viewer on < 768px for crisp full-width mobile reading.
+  useEffect(() => {
+    if (isGitHubRawPdf && typeof window !== 'undefined' && window.innerWidth < 768) {
+      setUseWebViewer(true);
+    }
+  }, [isGitHubRawPdf]);
+
   const iframeSrc =
     preview.kind === 'pdf' && useWebViewer && isGitHubRawPdf
       ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(currentRaw)}`
+      : preview.kind === 'pdf' && preview.url.startsWith('/api/pdf-proxy')
+      ? `${preview.url}#view=FitH`
       : preview.url;
 
   const content = (

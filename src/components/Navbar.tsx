@@ -18,7 +18,7 @@ import {
   UserCircle2,
   Home,
   FileText,
-  Code2,
+  FileCheck2,
 } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
 import { useAuth } from './AuthProvider';
@@ -482,7 +482,7 @@ export function Navbar() {
         {[
           { href: '/', label: 'Trang chủ', icon: Home },
           { href: '/exams', label: 'Kho đề', icon: FileText },
-          { href: '/practice', label: 'Thi thử', icon: Code2 },
+          { href: '/practice', label: 'Thi thử', icon: FileCheck2 },
           { href: '/contribute', label: 'Đóng góp', icon: Upload },
           { href: user ? '/profile' : '/login', label: 'Cá nhân', icon: UserCircle2 },
         ].map((item) => {

@@ -19,6 +19,7 @@ CREATE INDEX IF NOT EXISTS idx_feedbacks_created_at
 
 ALTER TABLE public.feedbacks ENABLE ROW LEVEL SECURITY;
 
+
 DROP POLICY IF EXISTS "Anyone can submit feedback" ON public.feedbacks;
 CREATE POLICY "Anyone can submit feedback"
   ON public.feedbacks

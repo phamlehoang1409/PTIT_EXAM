@@ -71,14 +71,6 @@ export const DAILY_QUESTS: DailyQuest[] = [
     rewardXp: 35,
     rewardCoins: 40,
   },
-  {
-    id: 'quest_ac',
-    title: 'Chiến thần CodePTIT',
-    description: 'Giải đúng (AC) 1 bài tập lập trình hôm nay',
-    target: 1,
-    rewardXp: 50,
-    rewardCoins: 60,
-  },
 ];
 
 export interface GamificationState {

@@ -125,7 +125,7 @@ export default async function HomePage() {
                 className="ptit-btn-secondary inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--color-primary)' }} />
-                Thi thử &amp; Code
+                Thi thử trắc nghiệm
               </Link>
             </div>
 
