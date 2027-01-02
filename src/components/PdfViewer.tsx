@@ -151,8 +151,8 @@ function PdfCanvasRenderer({ pdfUrl }: { pdfUrl: string }) {
 
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
-        canvas.style.width = `${Math.floor(containerWidth)}px`;
-        canvas.style.height = `${Math.floor(unscaled.height * cssScale)}px`;
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
 
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
