@@ -296,13 +296,13 @@ export default function ExamDetailPage() {
       </div>
 
       {/* Inline PDF Viewer */}
-      <div className="mb-8">
+      <div className="mb-6 sm:mb-8">
         <PdfViewer
           title={`${exam.subject?.subject_code ?? ''} — ${exam.title}`}
           fileUrl={exam.file_url}
           answerFileUrl={exam.answer_file_url}
           onDownload={(kind) => void handleDownload(kind)}
-          heightClass="h-[65vh] min-h-[420px] sm:h-[680px]"
+          heightClass="h-[72vh] min-h-[460px] sm:h-[680px]"
         />
       </div>
 

@@ -157,10 +157,10 @@ export function PdfViewer({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2">
           {answerFileUrl && (
             <div
-              className="inline-flex rounded-lg border p-0.5"
+              className="col-span-2 inline-flex rounded-lg border p-0.5 sm:col-span-1"
               style={{
                 backgroundColor: 'var(--color-surface)',
                 borderColor: 'var(--color-border-strong)',
@@ -169,7 +169,7 @@ export function PdfViewer({
               <button
                 type="button"
                 onClick={() => setActiveTab('exam')}
-                className="rounded-md px-3 py-1 text-xs font-bold transition-colors"
+                className="flex-1 rounded-md px-3 py-1 text-xs font-bold transition-colors"
                 style={{
                   backgroundColor:
                     activeTab === 'exam' ? 'var(--color-primary)' : 'transparent',
@@ -181,7 +181,7 @@ export function PdfViewer({
               <button
                 type="button"
                 onClick={() => setActiveTab('answer')}
-                className="rounded-md px-3 py-1 text-xs font-bold transition-colors"
+                className="flex-1 rounded-md px-3 py-1 text-xs font-bold transition-colors"
                 style={{
                   backgroundColor:
                     activeTab === 'answer' ? 'var(--color-primary)' : 'transparent',
@@ -197,11 +197,11 @@ export function PdfViewer({
             <button
               type="button"
               onClick={() => setUseWebViewer((prev) => !prev)}
-              className="ptit-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs"
+              className="ptit-btn-secondary inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] sm:px-2.5 sm:text-xs"
               title="Dùng khi trình duyệt hoặc IDM tự động tải file PDF về máy"
             >
-              <Globe className="h-3.5 w-3.5" />
-              {useWebViewer ? 'Trình đọc gốc' : 'Chống tự tải'}
+              <Globe className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{useWebViewer ? 'Trình đọc gốc' : 'Chống tự tải'}</span>
             </button>
           )}
 
@@ -209,19 +209,19 @@ export function PdfViewer({
             href={preview.kind === 'pdf' ? iframeSrc : currentRaw}
             target="_blank"
             rel="noopener noreferrer"
-            className="ptit-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs"
+            className="ptit-btn-secondary inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] sm:px-3 sm:text-xs"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Mở tab mới
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Mở tab mới</span>
           </a>
 
           {onDownload ? (
             <button
               type="button"
               onClick={() => onDownload(activeTab)}
-              className="ptit-btn-primary inline-flex items-center gap-1 px-3 py-1.5 text-xs"
+              className="ptit-btn-primary col-span-2 inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs sm:col-span-1"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5 shrink-0" />
               Tải {activeTab === 'answer' ? 'đáp án' : 'đề thi'}
             </button>
           ) : (
@@ -229,9 +229,9 @@ export function PdfViewer({
               href={preview.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ptit-btn-primary inline-flex items-center gap-1 px-3 py-1.5 text-xs"
+              className="ptit-btn-primary col-span-2 inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs sm:col-span-1"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5 shrink-0" />
               Tải về
             </a>
           )}
@@ -325,7 +325,8 @@ export function PdfViewer({
             key={iframeSrc}
             src={iframeSrc}
             title={`Xem trước: ${title}`}
-            className="h-full w-full border-0"
+            className="absolute inset-0 block h-full w-full border-0"
+            style={{ width: '100%', height: '100%' }}
           />
         )}
       </div>
