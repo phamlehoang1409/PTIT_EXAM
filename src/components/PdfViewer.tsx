@@ -1,7 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Download, ExternalLink, FileText, Globe, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  FileText,
+  Globe,
+  Loader2,
+  X,
+} from 'lucide-react';
 
 interface PdfViewerProps {
   title: string;
@@ -28,6 +37,225 @@ const NON_EMBEDDABLE_HOSTS = [
   'cuuduongthancong.com',
   'github.com',
 ];
+
+const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFJS_WORKER_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+interface PdfJsLib {
+  GlobalWorkerOptions: { workerSrc: string };
+  getDocument: (src: string | { url: string }) => {
+    promise: Promise<{
+      numPages: number;
+      getPage: (n: number) => Promise<{
+        getViewport: (opts: { scale: number }) => { width: number; height: number };
+        render: (opts: {
+          canvasContext: CanvasRenderingContext2D;
+          viewport: { width: number; height: number };
+        }) => { promise: Promise<void> };
+      }>;
+    }>;
+  };
+}
+
+function loadPdfJs(): Promise<PdfJsLib> {
+  const win = window as unknown as { pdfjsLib?: PdfJsLib };
+  if (win.pdfjsLib) return Promise.resolve(win.pdfjsLib);
+
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${PDFJS_CDN}"]`);
+    if (existing) {
+      existing.addEventListener('load', () => {
+        if (win.pdfjsLib) {
+          win.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_CDN;
+          resolve(win.pdfjsLib);
+        } else {
+          reject(new Error('Không thể khởi tạo trình đọc PDF.'));
+        }
+      });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = PDFJS_CDN;
+    script.async = true;
+    script.onload = () => {
+      if (win.pdfjsLib) {
+        win.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_CDN;
+        resolve(win.pdfjsLib);
+      } else {
+        reject(new Error('Không thể khởi tạo trình đọc PDF.'));
+      }
+    };
+    script.onerror = () => reject(new Error('Không tải được thư viện xem PDF.'));
+    document.head.appendChild(script);
+  });
+}
+
+function PdfCanvasRenderer({ pdfUrl }: { pdfUrl: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [numPages, setNumPages] = useState(0);
+  const [pageNum, setPageNum] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [rendering, setRendering] = useState(false);
+  const [error, setError] = useState('');
+  const pdfDocRef = useRef<Awaited<ReturnType<PdfJsLib['getDocument']>['promise']> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+    setPageNum(1);
+    setNumPages(0);
+    pdfDocRef.current = null;
+
+    void (async () => {
+      try {
+        const pdfjs = await loadPdfJs();
+        const doc = await pdfjs.getDocument({ url: pdfUrl }).promise;
+        if (cancelled) return;
+        pdfDocRef.current = doc;
+        setNumPages(doc.numPages);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Không thể hiển thị file PDF.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pdfUrl]);
+
+  useEffect(() => {
+    const doc = pdfDocRef.current;
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!doc || !canvas || !container || numPages === 0) return;
+
+    let cancelled = false;
+    setRendering(true);
+
+    void (async () => {
+      try {
+        const page = await doc.getPage(pageNum);
+        if (cancelled) return;
+        const containerWidth = Math.max(280, container.clientWidth - 16);
+        const unscaled = page.getViewport({ scale: 1 });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssScale = containerWidth / unscaled.width;
+        const viewport = page.getViewport({ scale: cssScale * dpr });
+
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.style.width = `${Math.floor(containerWidth)}px`;
+        canvas.style.height = `${Math.floor(unscaled.height * cssScale)}px`;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      } catch {
+        // ignore cancelled render
+      } finally {
+        if (!cancelled) setRendering(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [numPages, pageNum]);
+
+  if (loading) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-sm">
+        <Loader2 className="h-6 w-6 animate-spin" style={{ color: 'var(--color-primary)' }} />
+        <span style={{ color: 'var(--color-text-muted)' }}>Đang tải tài liệu PDF...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-sm">
+        <p className="font-bold text-red-500">{error}</p>
+        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+          Bạn có thể bấm nút <strong>Mở tab mới</strong> hoặc <strong>Tải đề thi</strong> ở trên.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* Page navigation bar */}
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2 text-xs"
+        style={{
+          backgroundColor: 'var(--color-surface)',
+          borderColor: 'var(--color-border)',
+        }}
+      >
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={pageNum <= 1}
+            onClick={() => setPageNum((p) => Math.max(1, p - 1))}
+            className="ptit-btn-secondary inline-flex items-center gap-0.5 px-2.5 py-1 text-xs disabled:opacity-40"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+            Trước
+          </button>
+          <span className="px-1.5 font-bold" style={{ color: 'var(--color-text)' }}>
+            Trang {pageNum} / {numPages}
+          </span>
+          <button
+            type="button"
+            disabled={pageNum >= numPages}
+            onClick={() => setPageNum((p) => Math.min(numPages, p + 1))}
+            className="ptit-btn-secondary inline-flex items-center gap-0.5 px-2.5 py-1 text-xs disabled:opacity-40"
+          >
+            Sau
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {rendering && (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: 'var(--color-primary)' }} />
+          )}
+          <input
+            type="number"
+            min={1}
+            max={numPages}
+            value={pageNum}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              if (v >= 1 && v <= numPages) setPageNum(v);
+            }}
+            aria-label="Đi tới trang"
+            className="ptit-input w-14 py-0.5 text-center text-xs font-bold"
+          />
+        </div>
+      </div>
+
+      {/* Full-width scrollable canvas surface */}
+      <div
+        ref={containerRef}
+        className="flex-1 overflow-y-auto overflow-x-hidden p-2"
+        style={{ backgroundColor: 'var(--color-surface-muted)' }}
+      >
+        <canvas
+          ref={canvasRef}
+          className="mx-auto block rounded bg-white shadow-sm"
+        />
+      </div>
+    </div>
+  );
+}
 
 function getPreviewUrl(rawUrl: string): {
   url: string;
@@ -110,23 +338,15 @@ export function PdfViewer({
   onDownload,
   onClose,
   isModal = false,
-  heightClass = 'h-[65vh] min-h-[420px] sm:h-[620px]',
+  heightClass = 'h-[72vh] min-h-[460px] sm:h-[680px]',
 }: PdfViewerProps) {
   const [activeTab, setActiveTab] = useState<'exam' | 'answer'>('exam');
-  const [useWebViewer, setUseWebViewer] = useState(false);
+  const [useNativeIframe, setUseNativeIframe] = useState(false);
   const currentRaw = activeTab === 'answer' && answerFileUrl ? answerFileUrl : fileUrl;
   const preview = getPreviewUrl(currentRaw);
 
-  const isGitHubRawPdf =
-    currentRaw.toLowerCase().endsWith('.pdf') &&
-    ALLOWED_PROXY_PREFIXES.some((prefix) => currentRaw.startsWith(prefix));
-
-  const iframeSrc =
-    preview.kind === 'pdf' && useWebViewer && isGitHubRawPdf
-      ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(currentRaw)}`
-      : preview.kind === 'pdf' && preview.url.startsWith('/api/pdf-proxy')
-      ? `${preview.url}#view=FitH`
-      : preview.url;
+  const isSameOriginPdf =
+    preview.kind === 'pdf' && preview.url.startsWith('/api/');
 
   const content = (
     <div
@@ -136,7 +356,7 @@ export function PdfViewer({
     >
       {/* Toolbar */}
       <div
-        className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3"
+        className="flex flex-wrap items-center justify-between gap-2.5 border-b px-3.5 py-3 sm:px-4"
         style={{
           backgroundColor: 'var(--color-surface-muted)',
           borderColor: 'var(--color-border)',
@@ -144,7 +364,7 @@ export function PdfViewer({
       >
         <div className="flex min-w-0 items-center gap-2">
           <FileText className="h-5 w-5 shrink-0" style={{ color: 'var(--color-primary)' }} />
-          <div className="truncate font-bold" style={{ color: 'var(--color-text)' }}>
+          <div className="truncate text-sm font-bold sm:text-base" style={{ color: 'var(--color-text)' }}>
             {title}
           </div>
         </div>
@@ -185,20 +405,19 @@ export function PdfViewer({
             </div>
           )}
 
-          {isGitHubRawPdf && (
+          {isSameOriginPdf && (
             <button
               type="button"
-              onClick={() => setUseWebViewer((prev) => !prev)}
+              onClick={() => setUseNativeIframe((prev) => !prev)}
               className="ptit-btn-secondary inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] sm:px-2.5 sm:text-xs"
-              title="Dùng khi trình duyệt hoặc IDM tự động tải file PDF về máy"
             >
               <Globe className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{useWebViewer ? 'Trình đọc gốc' : 'Chống tự tải'}</span>
+              <span className="truncate">{useNativeIframe ? 'Trình đọc chuẩn' : 'Trình đọc gốc'}</span>
             </button>
           )}
 
           <a
-            href={preview.kind === 'pdf' ? iframeSrc : currentRaw}
+            href={preview.url}
             target="_blank"
             rel="noopener noreferrer"
             className="ptit-btn-secondary inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] sm:px-3 sm:text-xs"
@@ -312,10 +531,12 @@ export function PdfViewer({
               Mở / Tải tài liệu
             </a>
           </div>
+        ) : isSameOriginPdf && !useNativeIframe ? (
+          <PdfCanvasRenderer pdfUrl={preview.url} />
         ) : (
           <iframe
-            key={iframeSrc}
-            src={iframeSrc}
+            key={preview.url}
+            src={preview.url}
             title={`Xem trước: ${title}`}
             className="absolute inset-0 block h-full w-full border-0"
             style={{ width: '100%', height: '100%' }}
@@ -328,7 +549,7 @@ export function PdfViewer({
   if (isModal) {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 backdrop-blur-sm sm:p-4"
         role="dialog"
         aria-modal="true"
         onClick={(e) => {
